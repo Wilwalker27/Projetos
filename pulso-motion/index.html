@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Salvador · Motion do pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Barlow:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
+<style>
+/* VOICE: pitch de hackathon que precisa tocar a banca em 5 minutos: calmo, humano, exato nos números
+   IDEA: um monitor cardíaco que vira cidade: a linha de pulso atravessa as cenas até o painel da Central
+   PICTURE: linha de pulso, Salvador ao amanhecer, grade de 701 pacientes, pulseira 3D, painel do projeto
+   COLOUR and TYPE: azul-noite e verde-limão do pitch; o painel no design system da SMS; Montserrat e Barlow
+   LAYOUT: palco fixo de 1920 x 1080 escalado à tela; dez cenas numa linha do tempo de 300 s exatos */
+:root{--navy:#0a1222;--navy2:#14233f;--navy3:#22375c;--ink:#f2f5ee;--mute:#b8c4d6;--dim:#7f8fa8;--lime:#c6f432;--coral:#ff7a6b;--f:Montserrat,system-ui,"Segoe UI",Roboto,sans-serif;--fd:Barlow,Montserrat,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:var(--f);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--navy);color:var(--ink)}
+.sc{position:absolute;inset:0;visibility:hidden;opacity:0;overflow:hidden}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.abs{position:absolute}
+[data-in]{opacity:0}
+p,h1,h2,h3{margin:0}
+.w{display:inline-block}
+.num{font-family:var(--fd);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hX{font:800 150px/1 var(--f);letter-spacing:-.035em}
+.h1{font:800 100px/1.05 var(--f);letter-spacing:-.03em;text-wrap:balance}
+.h2{font:800 76px/1.08 var(--f);letter-spacing:-.025em;text-wrap:balance}
+.h3{font:700 52px/1.15 var(--f);letter-spacing:-.015em}
+.body{font:500 34px/1.4 var(--f)}
+.mute{color:var(--mute)}
+.small{font:500 26px/1.45 var(--f);color:var(--mute)}
+.src{font:500 19px/1.4 var(--f);color:var(--dim)}
+.lime{color:var(--lime)}
+.coral{color:var(--coral)}
+.ico{display:grid;place-items:center;border-radius:50%;background:var(--lime);color:var(--navy);flex:none}
+.ico.o{background:var(--navy);border:3px solid var(--lime);color:var(--lime)}
+
+/* abertura */
+#sAb .kick{left:0;right:0;top:250px;text-align:center;font:600 26px/1.3 var(--f);color:var(--mute)}
+#sAb .brand{left:0;right:0;top:300px;text-align:center}
+#sAb .brand b{color:var(--lime);font-weight:800}
+#sAb .sub{left:310px;width:1300px;top:500px;text-align:center;font:500 34px/1.45 var(--f);color:var(--mute)}
+
+/* problema */
+#sPr .clock{font:800 210px/1 var(--fd);letter-spacing:-.02em;margin:26px 0 6px}
+.rows{display:grid;gap:52px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:40px;align-items:start}
+.row .ico{width:120px;height:120px;font-size:50px}
+.row h3{font:700 54px/1.15 var(--f);letter-spacing:-.015em}
+.row p{font:500 30px/1.4 var(--f);color:var(--mute);margin-top:8px;max-width:1200px}
+
+/* causa */
+.tl-node{position:absolute;top:560px;width:200px;margin-left:-100px;text-align:center}
+.tl-node .ico{width:120px;height:120px;font-size:50px;margin:0 auto 18px}
+.tl-node b{display:block;font:700 32px/1.2 var(--f)}
+.tl-node>span:not(.ico){display:block;font:500 24px/1.3 var(--f);color:var(--mute);margin-top:6px}
+.bignum{font:800 300px/.9 var(--fd);letter-spacing:-.03em}
+.bignum small{font:800 90px var(--fd);color:var(--mute);margin-left:16px;letter-spacing:0}
+
+/* solução */
+.hub{position:absolute;text-align:center;width:260px;margin-left:-130px}
+.hub .ico{margin:0 auto 16px}
+.hub b{display:block;font:700 30px/1.2 var(--f)}
+.hub>span:not(.ico){display:block;font:500 22px/1.3 var(--f);color:var(--mute);margin-top:4px}
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px}
+.feat .ico{width:110px;height:110px;font-size:46px;margin-bottom:30px}
+.feat h3{font:700 40px/1.15 var(--f);letter-spacing:-.01em}
+.feat p{font:500 27px/1.42 var(--f);color:var(--mute);margin-top:14px}
+.profs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px}
+.prof{border-top:3px solid var(--navy3);padding-top:34px}
+.prof .ico{width:120px;height:120px;font-size:52px;margin-bottom:30px}
+.prof h3{font:700 48px/1.15 var(--f)}
+.prof p{font:500 30px/1.4 var(--f);color:var(--mute);margin-top:12px}
+
+/* protótipo */
+#sPt{background:radial-gradient(ellipse 60% 70% at 50% 52%,#1e3560 0%,#101d38 45%,var(--navy) 80%)}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;font:600 27px/1.25 var(--f);color:var(--ink);white-space:nowrap;opacity:0}
+.lab small{display:block;font:500 21px/1.3 var(--f);color:var(--mute)}
+#labSvg line{stroke:rgba(242,245,238,.55);stroke-width:1.5}
+#labSvg circle{fill:var(--lime)}
+
+/* fim */
+#sFm{background:#000}
+#fimN{left:0;right:0;top:250px;text-align:center;font:800 300px/1 var(--fd);letter-spacing:-.02em}
+
+/* impacto */
+.imp{display:grid;gap:46px}
+.imp .it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:32px;align-items:start}
+.imp .ico{width:96px;height:96px;font-size:40px}
+.imp h3{font:700 42px/1.15 var(--f)}
+.imp p{font:500 27px/1.4 var(--f);color:var(--mute);margin-top:8px}
+
+/* sobreposições do painel */
+#veil{position:absolute;inset:0;background:var(--navy);opacity:0}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;opacity:0;z-index:5}
+#ripple{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid #005ca9;opacity:0;z-index:5}
+.ask{position:absolute;left:1380px;top:520px;width:470px;padding:30px 32px;border-radius:16px;background:var(--navy);color:var(--ink);box-shadow:0 24px 60px rgba(0,20,50,.45);opacity:0;z-index:4}
+.ask .pod{position:relative;width:190px;height:120px;margin:4px 0 22px;border-radius:30px;background:linear-gradient(#2b3036,#1d2125);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.ask .bar{position:absolute;left:55px;top:54px;width:80px;height:9px;border-radius:5px;background:#3d9be9}
+.ask .btn{position:absolute;left:62px;width:66px;height:9px;border-radius:4px;background:#c0312d}
+.ask .btn.t{top:-5px}.ask .btn.b{bottom:-5px}
+.ask p{font:500 24px/1.35 var(--f);color:var(--mute)}
+.ask b{display:block;font:700 40px/1.2 var(--f);color:var(--ink);margin-top:6px}
+.ask .cd{position:absolute;right:30px;top:30px;width:92px;height:92px}
+.ask .cd text{font:800 34px var(--fd);fill:var(--ink)}
+.ask .res{margin-top:14px;font:600 26px/1.3 var(--f)}
+.phone{position:absolute;left:1440px;top:110px;width:400px;height:820px;border-radius:52px;background:#0d0f12;padding:14px;box-shadow:0 30px 80px rgba(0,20,50,.5);opacity:0;z-index:4}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:40px;background:#e9e4dc;overflow:hidden;font-family:var(--f)}
+.phone .top{height:120px;background:#0f3b33;color:#fff;padding:52px 20px 0;display:flex;gap:14px;align-items:center}
+.phone .av{width:48px;height:48px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font:800 18px var(--f)}
+.phone .top b{display:block;font:700 20px/1.2 var(--f)}
+.phone .top span{font:500 15px var(--f);opacity:.8}
+.phone .msg{position:absolute;left:16px;right:30px;top:150px;background:#fff;border-radius:4px 18px 18px 18px;padding:16px 18px;font:500 18.5px/1.45 var(--f);color:#1b1d1f;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.phone .msg strong{font-weight:700}
+.phone .msg .hd{display:flex;gap:8px;align-items:center;color:#b5292e;font-weight:800;margin-bottom:8px}
+.phone .msg time{display:block;text-align:right;font:500 14px var(--f);color:#777;margin-top:6px}
+.phone .typing{position:absolute;left:16px;top:150px;background:#fff;border-radius:4px 18px 18px 18px;padding:16px 20px;display:flex;gap:7px}
+.phone .typing i{width:10px;height:10px;border-radius:50%;background:#9aa}
+.phone .clk{position:absolute;left:30px;top:16px;color:#fff;font:600 15px var(--f);z-index:2}
+.tri{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.tri .n{width:84px;height:84px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font:800 40px var(--fd);margin-bottom:28px}
+.tri h3{font:700 38px/1.15 var(--f)}
+.tri p{font:500 26px/1.42 var(--f);color:var(--mute);margin-top:12px}
+
+/* ---------- painel do projeto (design system SMS Salvador, mesmas regras de painel/styles.css) ---------- */
+#painel{--azul-institucional:#005ca9;--on-institucional:#fff;--azul-profundo:#003d73;--primaria:#005ca9;--primaria-hover:#004a88;--on-primaria:#fff;--primaria-suave:#e6f0f8;--vermelho-titulo:#b5292e;--surface:#fff;--surface-alt:#f4f6f8;--ink:#373435;--ink-muted:#5f6368;--linha:#d9dee3;--borda-controle:#8a949e;--sucesso:#1e7d3c;--on-sucesso:#fff;--sucesso-suave:#e7f4ec;--atencao:#8a5a00;--atencao-suave:#fdf3e1;--erro:#b5292e;--erro-suave:#fbeaea;--shadow-card:0 1px 2px rgba(0,30,60,.08),0 2px 8px rgba(0,30,60,.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--radius-sm:4px;--radius-md:8px;--radius-pill:999px;--font-sans:Montserrat,system-ui,Segoe UI,Roboto,sans-serif;--font-display:Barlow,Montserrat,system-ui,sans-serif;--text-titulo-card:700 18px/26px var(--font-sans);--text-corpo-sm:400 14px/20px var(--font-sans);--text-rotulo:600 14px/20px var(--font-sans);--text-legenda:600 12px/16px var(--font-sans);
+ position:absolute;inset:0;background:var(--surface-alt);color:var(--ink);font:400 16px/24px var(--font-sans);overflow:hidden}
+#painel .sms-acess,#painel .sms-header__bar,#painel .sms-nav{max-width:1680px;margin:0 auto}
+#pcam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--surface-alt)}
+#painel h2,#painel h3,#painel h4,#painel p{margin:0}
+#painel .sms-acess{display:flex;align-items:center;gap:var(--space-1);padding:var(--space-2) var(--space-4);background:var(--surface-alt);border-bottom:1px solid var(--linha);font-size:13px}
+#painel .sms-acess span{font-weight:700;margin-right:var(--space-2)}
+#painel .sms-acess i{font:600 13px/18px var(--font-sans);font-style:normal;color:var(--primaria);padding:4px var(--space-2)}
+#painel .sms-header{background:var(--azul-institucional);color:var(--on-institucional)}
+#painel .sms-header__bar{display:flex;align-items:center;gap:var(--space-6);padding:var(--space-3) var(--space-6)}
+#painel .marca{display:flex;align-items:center;gap:12px;height:44px;font:800 20px/1 var(--font-sans)}
+#painel .produto{display:flex;flex-direction:column;padding-left:var(--space-6);border-left:1px solid rgba(255,255,255,.3)}
+#painel .produto__sobre{font:var(--text-legenda);letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+#painel .produto__nome{font:700 18px/25.6px var(--font-sans)}
+#painel .sms-header__acoes{margin-left:auto;display:flex;align-items:center;gap:var(--space-4)}
+#painel .conexao{display:flex;align-items:center;gap:var(--space-2);font:var(--text-corpo-sm)}
+#painel .conexao i{font-size:10px;color:#8fe3a8}
+#painel .sms-nav{display:flex;gap:var(--space-1);padding:0 var(--space-4);border-top:1px solid rgba(255,255,255,.18)}
+#painel .sms-nav a{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--on-institucional);text-decoration:none;font:600 14px/20px var(--font-sans);padding:var(--space-3);border-bottom:3px solid transparent}
+#painel .sms-nav a[aria-current=page]{border-bottom-color:var(--on-institucional)}
+#painel .contador:not(:empty){display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--radius-pill);background:var(--on-institucional);color:var(--azul-institucional);font:700 12px/1 var(--font-sans)}
+#painel .sms-alerta{display:flex;align-items:center;justify-content:center;gap:var(--space-3);background:var(--azul-profundo);color:var(--on-institucional);font-size:14px;line-height:20px;padding:var(--space-2) var(--space-4)}
+#painel .sms-alerta strong{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+#painel .grade{display:grid;grid-template-columns:340px minmax(0,1fr) 360px;gap:var(--space-6);padding:var(--space-6);align-items:start;max-width:1680px;margin:0 auto}
+#painel .titulo{font:700 18px/25.6px var(--font-sans);color:var(--vermelho-titulo);margin-bottom:var(--space-3)}
+#painel .titulo-linha{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)}
+#painel .filtro{display:inline-flex;align-items:center;gap:var(--space-2);font:var(--text-corpo-sm);color:var(--ink-muted)}
+#painel .filtro .cx{width:14px;height:14px;border:1px solid var(--borda-controle);border-radius:3px;display:inline-grid;place-items:center;font-size:10px;color:#fff}
+#painel .filtro .cx.on{background:var(--primaria);border-color:var(--primaria)}
+#painel .ajuda{font:var(--text-corpo-sm);color:var(--ink-muted);margin-bottom:var(--space-3)}
+#painel .cartao{background:var(--surface);border:1px solid var(--linha);border-radius:var(--radius-md);box-shadow:var(--shadow-card)}
+#painel .vazio{background:var(--surface);border:1px dashed var(--borda-controle);border-radius:var(--radius-md);padding:var(--space-8) var(--space-6);text-align:center;color:var(--ink-muted)}
+#painel .vazio i{display:block;font-size:28px;color:var(--sucesso);margin-bottom:var(--space-2)}
+#painel .numero{font-family:var(--font-display);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#painel .paciente{padding:var(--space-4);margin-bottom:var(--space-4);border-left:4px solid var(--sucesso)}
+#painel .paciente.atencao{border-left-color:var(--atencao)}
+#painel .paciente.critico{border-left-color:var(--erro)}
+#painel .paciente-topo{display:flex;justify-content:space-between;gap:var(--space-2);align-items:flex-start}
+#painel .paciente h3,#painel .alerta-topo h3{font:var(--text-titulo-card);color:var(--ink)}
+#painel .meta{font:var(--text-corpo-sm);color:var(--ink-muted)}
+#painel .sinais{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin:var(--space-3) 0 var(--space-2)}
+#painel .sinal{background:var(--surface-alt);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3)}
+#painel .sinal .rotulo{font:var(--text-legenda);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted)}
+#painel .sinal .numero{font-size:32px;line-height:36px;color:var(--ink)}
+#painel .sinal .numero small{font:600 13px var(--font-sans);color:var(--ink-muted);margin-left:2px}
+#painel .sinal.ruim .numero{color:var(--erro)}
+#painel .sparkline{width:100%;height:36px;display:block}
+#painel .sparkline .limite{stroke:var(--atencao)}
+#painel .sparkline .serie{stroke:var(--primaria)}
+#painel .tags,#painel .selos,#painel .orgaos{display:flex;gap:var(--space-1);flex-wrap:wrap;margin-top:var(--space-2)}
+#painel .selos,#painel .orgaos{gap:var(--space-2);margin-top:var(--space-3);align-items:center}
+#painel .tag{display:inline-flex;align-items:center;gap:var(--space-1);font:600 12px/16px var(--font-sans);padding:3px var(--space-2);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--ink-muted)}
+#painel .sms-badge{display:inline-flex;align-items:center;gap:var(--space-1);font:600 12px/16px var(--font-sans);letter-spacing:.04em;text-transform:uppercase;padding:4px var(--space-2);border-radius:var(--radius-sm)}
+#painel .sms-badge--info{background:var(--primaria-suave);color:var(--primaria)}
+#painel .sms-badge--sucesso{background:var(--sucesso-suave);color:var(--sucesso)}
+#painel .sms-badge--atencao{background:var(--atencao-suave);color:var(--atencao)}
+#painel .sms-badge--erro{background:var(--erro-suave);color:var(--erro)}
+#painel .alerta{padding:var(--space-4) var(--space-6) var(--space-6);margin-bottom:var(--space-6);border-top:4px solid var(--atencao)}
+#painel .alerta.critico{border-top-color:var(--erro)}
+#painel .alerta.encerrado{border-top-color:var(--linha)}
+#painel .alerta-topo{display:flex;gap:var(--space-4);align-items:flex-start}
+#painel .alerta-topo .quem{flex:1}
+#painel .cronometro{text-align:right}
+#painel .cronometro .numero{font-size:32px;line-height:36px;color:var(--ink);display:block}
+#painel .cronometro small{font:var(--text-legenda);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
+#painel .status-principal{display:inline-flex;align-items:center;gap:var(--space-2);font:700 15px/20px var(--font-sans);padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);background:var(--primaria-suave);color:var(--primaria)}
+#painel .status-principal.erro{background:var(--erro-suave);color:var(--erro)}
+#painel .status-principal.sucesso{background:var(--sucesso-suave);color:var(--sucesso)}
+#painel .status-principal.institucional{background:var(--azul-profundo);color:var(--on-institucional)}
+#painel .motivos{margin:var(--space-3) 0 0;padding-left:var(--space-6);font:var(--text-corpo-sm);color:var(--ink)}
+#painel .orgao{display:inline-flex;align-items:center;gap:var(--space-2);font:600 13px/18px var(--font-sans);padding:6px var(--space-3);border-radius:var(--radius-sm);border:1px solid var(--linha);background:var(--surface);color:var(--ink)}
+#painel .orgao.samu{background:var(--erro);border-color:var(--erro);color:var(--surface)}
+#painel .bloco{margin-top:var(--space-4);background:var(--surface-alt);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4)}
+#painel .bloco h4{font:var(--text-legenda);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-1)}
+#painel .bloco p{font:var(--text-corpo-sm);color:var(--ink)}
+#painel .bloco.resumo{border-left:3px solid var(--erro)}
+#painel .bloco .sum{font:var(--text-rotulo);color:var(--primaria)}
+#painel .local{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center}
+#painel .sms-btn{display:inline-flex;align-items:center;gap:var(--space-2);font:600 13px/20px var(--font-sans);padding:6px var(--space-3);border-radius:var(--radius-sm);border:1px solid transparent;background:none;color:var(--primaria)}
+#painel .sms-btn--primaria{background:var(--primaria);color:var(--on-primaria)}
+#painel .sms-btn--secundaria{background:var(--surface);color:var(--primaria);border-color:var(--primaria)}
+#painel .sms-btn--sucesso{background:var(--sucesso);color:var(--on-sucesso)}
+#painel .sms-btn[disabled]{opacity:.5}
+#painel .linha-tempo{list-style:none;margin:var(--space-4) 0 0;padding:0 0 0 var(--space-4);border-left:2px solid var(--linha)}
+#painel .linha-tempo li{position:relative;padding-bottom:var(--space-3);font:var(--text-corpo-sm);color:var(--ink)}
+#painel .linha-tempo li::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--borda-controle)}
+#painel .linha-tempo li:last-child::before{background:var(--primaria);border-color:var(--primaria)}
+#painel .linha-tempo .quando{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink-muted);margin-right:var(--space-2)}
+#painel .linha-tempo strong{font-weight:600}
+#painel .linha-tempo .det{display:block;color:var(--ink-muted)}
+#painel .acoes{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--linha)}
+#painel #mapa{height:300px;margin-bottom:var(--space-6);overflow:hidden;background:#dfe9f1}
+#painel .simulador{padding:var(--space-4)}
+#painel .cenarios{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+#painel .cenario{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:var(--space-3);border:1px solid var(--linha);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:var(--text-rotulo)}
+#painel .cenario small{font:400 12px/16px var(--font-sans);color:var(--ink-muted)}
+#painel .cenario[aria-pressed=true]{background:var(--primaria);border-color:var(--primaria);color:var(--on-primaria)}
+#painel .cenario[aria-pressed=true] small{color:var(--on-primaria)}
+#painel .sim-status{margin:var(--space-3) 0;font:var(--text-corpo-sm);color:var(--ink-muted);font-variant-numeric:tabular-nums}
+#painel .sim-acoes{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3)}
+
+/* controles do player */
+#ui{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:var(--f)}
+#start{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px;background:rgba(5,10,20,.72);pointer-events:auto;text-align:center;color:var(--ink)}
+#start[hidden]{display:none}
+#start h1{font:800 44px/1.1 var(--f)}
+#start p{font:500 17px/1.5 var(--f);color:var(--mute);max-width:520px;margin:0 auto}
+.pbtn{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--lime);color:var(--navy);font:700 19px var(--f);cursor:pointer}
+.pbtn:focus-visible,#bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(10,18,34,.86);color:var(--ink);pointer-events:auto;opacity:0;transition:opacity .4s;width:min(720px,calc(100vw - 24px))}
+#bar.on{opacity:1}
+#bar button{width:44px;height:44px;border-radius:50%;border:0;background:var(--lime);color:var(--navy);font-size:16px;cursor:pointer;flex:none}
+#bar button.g{background:rgba(255,255,255,.12);color:var(--ink)}
+#prog{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18);cursor:pointer;position:relative}
+#prog i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--lime);width:0}
+#tm{font:600 14px var(--f);font-variant-numeric:tabular-nums;color:var(--mute);flex:none}
+.rendering #ui{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 0:00 abertura -->
+<section class="sc" id="sAb" data-s="0" data-e="16">
+ <svg class="full" viewBox="0 0 1920 1080" aria-hidden="true">
+  <defs>
+   <linearGradient id="ecgFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1920" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></linearGradient>
+   <mask id="ecgMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect id="ecgMr" x="0" y="0" width="0" height="1080" fill="url(#ecgFade)"/></mask>
+  </defs>
+  <g mask="url(#ecgMask)"><path id="ecgW" fill="none" stroke="#c6f432" stroke-opacity=".22" stroke-width="12" stroke-linejoin="round"/><path id="ecgP" fill="none" stroke="#c6f432" stroke-width="3.5" stroke-linejoin="round"/></g>
+  <circle id="ecgHalo" r="30" fill="#c6f432" opacity=".16"/><circle id="ecgHead" r="7" fill="#c6f432"/>
+ </svg>
+ <p class="abs kick" data-in="4.4" data-out="14.5">Salvador Smart City Hack, eixo Dados e Cidade Inteligente</p>
+ <h1 class="abs brand hX" data-in="5.6" data-out="14.6">Pulso <b>Salvador</b></h1>
+ <p class="abs sub" data-in="8.6" data-out="14.6">Pulseira com conexão própria, monitorada 24h pela central da prefeitura e integrada à família, à unidade de saúde e ao SAMU.</p>
+</section>
+
+<!-- 0:16 problema -->
+<section class="sc" id="sPr" data-s="16" data-e="62">
+ <svg class="full" id="city" viewBox="0 0 1920 1080" aria-hidden="true">
+  <defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d1a"/><stop offset=".65" stop-color="#14233f"/><stop offset="1" stop-color="#2a3b5e"/></linearGradient>
+   <radialGradient id="dawnG" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ff9b6b" stop-opacity=".55"/><stop offset=".5" stop-color="#ff7a6b" stop-opacity=".16"/><stop offset="1" stop-color="#ff7a6b" stop-opacity="0"/></radialGradient>
+   <radialGradient id="winG"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset=".35" stop-color="#ffb870" stop-opacity=".22"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <ellipse id="dawn" cx="960" cy="1100" rx="1500" ry="520" fill="url(#dawnG)" opacity="0"/>
+  <g id="cityA"><path id="bld" fill="#0b1426"/><path id="winD" fill="#22324f"/><path id="winL" fill="#3a4a6a"/></g>
+  <rect id="cityVeil" width="1920" height="1080" fill="#050a14" opacity="0"/>
+  <g id="cityB"><circle id="jwG" r="140" fill="url(#winG)" opacity="0"/><rect id="jw" width="18" height="22" fill="#ffd9a0" opacity="0"/></g>
+ </svg>
+ <div class="abs" style="left:120px;top:140px;width:900px">
+  <p class="h3" data-in="17" data-out="32.4">Seu José, 68 anos.</p>
+  <p class="body mute" data-in="17.9" data-out="32.4">Liberdade, Salvador.</p>
+  <p class="body" data-in="20.6" data-out="32.4" style="margin-top:30px;max-width:760px">Teve um infarto há 20 dias. Recebeu alta e voltou para casa.</p>
+  <p class="clock" data-in="24.4" data-out="32.4">06:00</p>
+  <p class="body" data-in="26.6" data-out="32.4">Sozinho na cozinha.</p>
+ </div>
+ <svg class="abs" id="prEcg" data-in="24.6" data-out="32.9" style="left:120px;top:860px" width="680" height="150" viewBox="0 0 680 150" aria-hidden="true"><path id="prEcgP" fill="none" stroke="#c6f432" stroke-width="3" stroke-linejoin="round"/></svg>
+ <h2 class="abs h1" data-words=".2" data-in="35" data-out="46.4" style="left:120px;top:330px;width:1480px">Depois da alta, o risco volta para casa junto com o paciente.</h2>
+ <div class="abs rows" style="left:120px;top:200px;width:1560px">
+  <div class="row" data-in="47.4" data-out="61.2"><span class="ico"><i class="fa-solid fa-house-user"></i></span><div><h3>Sozinho em casa</h3><p>Nos primeiros meses depois do infarto, ninguém acompanha o paciente de forma contínua.</p></div></div>
+  <div class="row" data-in="51.4" data-out="61.2"><span class="ico"><i class="fa-solid fa-phone-volume"></i></span><div><h3>O socorro depende de alguém ligar</h3><p>Se ele passa mal sozinho, ninguém fica sabendo. E quem liga para o 192 nem sempre consegue explicar o que aconteceu.</p></div></div>
+  <div class="row" data-in="55.4" data-out="61.2"><span class="ico"><i class="fa-solid fa-clock"></i></span><div><h3>Relógio comum não fala com o SUS</h3><p>Avisa um contato. Não avisa a unidade de saúde nem o SAMU, e a maioria dos idosos nem tem um.</p></div></div>
+ </div>
+</section>
+
+<!-- 1:02 causa -->
+<section class="sc" id="sCa" data-s="62" data-e="94">
+ <h2 class="abs h2" data-words=".14" data-in="62.6" data-out="74.2" style="left:120px;top:150px;width:1500px">O acompanhamento termina na porta do hospital. O risco, não.</h2>
+ <svg class="full" aria-hidden="true">
+  <line id="caL1" x1="300" y1="620" x2="300" y2="620" stroke="#c6f432" stroke-width="4"/>
+  <line id="caL2" x1="1060" y1="620" x2="1060" y2="620" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="14 14"/>
+ </svg>
+ <div class="tl-node" data-in="64.3" data-out="74.2" style="left:300px"><span class="ico"><i class="fa-solid fa-hospital"></i></span><b>Internação</b><span>tratamento do infarto</span></div>
+ <div class="tl-node" data-in="65.4" data-out="74.2" style="left:680px"><span class="ico"><i class="fa-solid fa-door-open"></i></span><b>Alta</b><span>volta para casa</span></div>
+ <div class="tl-node" data-in="66.5" data-out="74.2" style="left:1060px"><span class="ico o"><i class="fa-solid fa-house"></i></span><b>Em casa</b><span>os primeiros meses</span></div>
+ <p class="abs h3 coral" data-in="68.6" data-out="74.2" style="left:1170px;top:520px;width:640px;font-size:40px">sem acompanhamento contínuo</p>
+
+ <div class="abs" style="left:120px;top:250px;width:900px">
+  <p class="bignum" data-in="75.2" data-out="84.4"><span id="caN">0</span><small>min</small></p>
+  <p class="body" data-in="76.6" data-out="84.4" style="margin-top:30px;max-width:780px">é a mediana entre a dor no peito e o primeiro atendimento, em Salvador.</p>
+  <p class="src" data-in="77.6" data-out="84.4" style="margin-top:26px">Registro RESISST, Salvador (Filgueiras Filho et al., JAHA 2018)</p>
+ </div>
+ <svg class="abs" id="caRing" data-in="75.2" data-out="84.4" style="left:1180px;top:240px" width="560" height="560" viewBox="0 0 560 560" aria-hidden="true">
+  <circle cx="280" cy="280" r="230" fill="none" stroke="#22375c" stroke-width="22"/>
+  <circle id="caArc" cx="280" cy="280" r="230" fill="none" stroke="#c6f432" stroke-width="22" stroke-linecap="round" transform="rotate(-90 280 280)" stroke-dasharray="0 1446"/>
+  <text id="caH" x="280" y="300" text-anchor="middle" style="font:800 96px Barlow,Montserrat,sans-serif;fill:#f2f5ee">0 h</text>
+ </svg>
+
+ <div class="abs" style="left:120px;top:250px;width:980px">
+  <p class="bignum" data-in="85.2" data-out="93.4" style="font-size:190px;white-space:nowrap">1 em cada 3</p>
+  <p class="body" data-in="86.4" data-out="93.4" style="margin-top:34px;max-width:900px">mortes por infarto em Salvador aconteceu fora do hospital, entre 2007 e 2016.</p>
+  <p class="src" data-in="87.4" data-out="93.4" style="margin-top:26px">36,9% dos óbitos por infarto · Arquivos Brasileiros de Cardiologia, 2021</p>
+ </div>
+ <div class="abs" style="left:1240px;top:330px;display:flex;gap:40px;font-size:230px;color:#3a4f78">
+  <i class="fa-solid fa-person" data-in="85.8" data-out="93.4"></i><i class="fa-solid fa-person" data-in="86.1" data-out="93.4"></i><i class="fa-solid fa-person" id="caP3" data-in="86.4" data-out="93.4"></i>
+ </div>
+</section>
+
+<!-- 1:34 estudo -->
+<section class="sc" id="sEs" data-s="94" data-e="124">
+ <canvas class="abs" id="dots" width="1120" height="560" style="left:720px;top:270px;width:1120px;height:560px"></canvas>
+ <div class="abs" style="left:120px;top:270px;width:560px">
+  <p class="num" data-in="95" data-out="111.6" style="font-size:190px;line-height:.95"><span id="esN" class="coral">0</span></p>
+  <p class="h3" data-in="95" data-out="111.6" style="font-size:46px;margin-top:4px">de 701 pacientes</p>
+  <p class="body" data-in="99.4" data-out="111.6" style="margin-top:24px;font-size:31px">tiveram um novo infarto em até um ano depois da alta.</p>
+  <p class="body lime" data-in="107.4" data-out="111.6" style="margin-top:20px;font-size:31px">10 deles já nos primeiros 30 dias.</p>
+ </div>
+ <p class="abs src" data-in="99.4" data-out="111.6" style="left:720px;top:860px;width:1120px">Coorte PERSISST: pacientes atendidos pelo SAMU com infarto em Salvador e Região Metropolitana, 2019 a 2023 (Escola Bahiana, 2025)</p>
+ <div class="abs" style="left:120px;top:270px;width:560px">
+  <p class="num" data-in="112.6" data-out="123.4" style="font-size:190px;line-height:.95"><span id="esN2">0</span></p>
+  <p class="body" data-in="113.4" data-out="123.4" style="margin-top:24px;font-size:31px">adultos tiveram alta depois de um infarto ou de insuficiência cardíaca no SUS de Salvador e Região Metropolitana, em 2025.</p>
+  <p class="body lime" data-in="117.4" data-out="123.4" style="margin-top:20px;font-size:31px">Cada ponto é alguém voltando para casa.</p>
+ </div>
+ <p class="abs src" data-in="113.4" data-out="123.4" style="left:720px;top:860px;width:1120px">SIH/SUS (DATASUS), autorizações de 2025: altas por cura, melhora ou com retorno previsto, CID-10 I21, I22 e I50</p>
+</section>
+
+<!-- 2:04 frase -->
+<section class="sc" id="sFr" data-s="124" data-e="136" style="background:var(--lime);color:var(--navy)">
+ <h2 class="abs" data-words=".24" data-in="124.6" data-out="135.2" style="left:120px;top:250px;width:1640px;font:800 118px/1.05 var(--f);letter-spacing:-.035em">A cidade que percebe antes de alguém precisar pedir socorro.</h2>
+ <svg class="abs" data-in="127.6" data-out="135.2" style="left:120px;top:800px" width="1680" height="120" viewBox="0 0 1680 120" aria-hidden="true"><path d="M0 80H700l18-12 14 12h20l12 8 20-80 20 104 14-32h26l22-14 20 14H1680" fill="none" stroke="#0a1222" stroke-width="5" stroke-linejoin="round"/></svg>
+ <p class="abs" data-in="129.6" data-out="135.2" style="left:120px;top:960px;font:800 34px var(--f)">Pulso Salvador</p>
+</section>
+
+<!-- 2:16 solução -->
+<section class="sc" id="sSo" data-s="136" data-e="168">
+ <h2 class="abs h2" data-words=".12" data-in="136.5" data-out="159.6" style="left:120px;top:110px;width:1500px">Uma pulseira que a prefeitura entrega pelo SUS, ligada a uma central 24h.</h2>
+ <svg class="full" id="hubSvg" aria-hidden="true"></svg>
+ <div class="hub" data-in="138.2" data-out="145.6" style="left:330px;top:560px"><span class="ico" style="width:150px;height:150px;font-size:64px"><i class="fa-solid fa-heart-pulse"></i></span><b>Paciente</b><span>com a pulseira, em casa</span></div>
+ <div class="hub" data-in="139.2" data-out="145.6" style="left:930px;top:540px"><span class="ico o" style="width:190px;height:190px;font-size:72px"><i class="fa-solid fa-tower-broadcast"></i></span><b>Central 24h</b><span>da Secretaria da Saúde</span></div>
+ <div class="hub" data-in="140.4" data-out="145.6" style="left:1560px;top:380px"><span class="ico" style="width:110px;height:110px;font-size:46px"><i class="fa-solid fa-comment-medical"></i></span><b>Família</b></div>
+ <div class="hub" data-in="140.8" data-out="145.6" style="left:1560px;top:600px"><span class="ico" style="width:110px;height:110px;font-size:46px"><i class="fa-solid fa-house-medical"></i></span><b>Unidade de Saúde</b></div>
+ <div class="hub" data-in="141.2" data-out="145.6" style="left:1560px;top:820px"><span class="ico" style="width:110px;height:110px;font-size:46px"><i class="fa-solid fa-truck-medical"></i></span><b>SAMU 192</b></div>
+ <div class="abs feats" style="left:120px;top:440px;width:1680px">
+  <div class="feat" data-in="146.4" data-out="159.6"><span class="ico"><i class="fa-solid fa-tower-cell"></i></span><h3>Conexão própria</h3><p>4G ou uma base em casa. Funciona para o idoso que não tem celular.</p></div>
+  <div class="feat" data-in="148.2" data-out="159.6"><span class="ico"><i class="fa-solid fa-hand-pointer"></i></span><h3>Pergunta antes de chamar</h3><p>“Você está bem?” Um toque na borda da pulseira responde e o alerta fecha.</p></div>
+  <div class="feat" data-in="150" data-out="159.6"><span class="ico"><i class="fa-solid fa-bell"></i></span><h3>Avisa se for retirada</h3><p>Pulseira tirada, bateria fraca ou sem sinal aparecem na central.</p></div>
+  <div class="feat" data-in="151.8" data-out="159.6"><span class="ico"><i class="fa-solid fa-user-shield"></i></span><h3>Cuidado, não vigilância</h3><p>Uso voluntário. A localização só é compartilhada na emergência, com consentimento.</p></div>
+ </div>
+ <p class="abs h3" data-in="160.3" data-out="167.4" style="left:120px;top:170px">O sistema é o mesmo. Cada perfil tem as suas regras.</p>
+ <div class="abs profs" style="left:120px;top:360px;width:1680px">
+  <div class="prof" data-in="161" data-out="167.4"><span class="ico"><i class="fa-solid fa-heart-pulse"></i></span><h3>Cardíaco pós-alta</h3><p>Frequência cardíaca, oxigenação e ritmo irregular</p></div>
+  <div class="prof" data-in="161.8" data-out="167.4"><span class="ico"><i class="fa-solid fa-person-cane"></i></span><h3>Idoso que mora sozinho</h3><p>Queda seguida de imobilidade</p></div>
+  <div class="prof" data-in="162.6" data-out="167.4"><span class="ico"><i class="fa-solid fa-brain"></i></span><h3>Epilepsia</h3><p>Movimento brusco com frequência cardíaca alta</p></div>
+ </div>
+</section>
+
+<!-- 2:48 protótipo 3D -->
+<section class="sc" id="sPt" data-s="168" data-e="198">
+ <canvas id="gl" aria-label="Pulseira do Pulso Salvador em 3D"></canvas>
+ <svg class="full" id="labSvg" aria-hidden="true"></svg>
+ <div id="labs"></div>
+ <p class="abs h3" data-in="168.8" data-out="196.8" style="left:120px;top:110px;font-size:44px">A pulseira</p>
+ <p class="abs small" data-in="169.4" data-out="196.8" style="left:120px;top:172px">módulo de 38 x 26 x 8 mm em pulseira de tecido</p>
+</section>
+
+<!-- 3:18 sistema: painel da Central (projeto do repositório) -->
+<section class="sc" id="sSi" data-s="198" data-e="262">
+ <div id="painel"><div id="pcam">
+  <div class="sms-acess" aria-hidden="true"><span>Acessibilidade</span><i>A+</i><i>A−</i><i>Tema escuro</i><i>Redefinir</i></div>
+  <header class="sms-header">
+   <div class="sms-header__bar">
+    <div class="marca"><svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect x="3" y="8.5" width="26" height="15" rx="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M7.5 16h4l2-4.2 3.2 8.4 2.1-4.2h5.7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulso Salvador</div>
+    <div class="produto"><span class="produto__sobre">Pulso Salvador</span><span class="produto__nome">Central de Monitoramento</span></div>
+    <div class="sms-header__acoes"><div class="conexao"><i class="fa-solid fa-circle"></i><span id="pClock">Ao vivo</span></div></div>
+   </div>
+   <nav class="sms-nav"><a aria-current="page">Central</a><a>SAMU 192 · Regulação <span class="contador" id="pCs"></span></a><a>CICOM · Bombeiros <span class="contador"></span></a></nav>
+  </header>
+  <div class="sms-alerta" id="pStrip" style="display:none"><strong>Fique atento!</strong><span id="pStripT"></span></div>
+  <main class="grade">
+   <section><h2 class="titulo">Pacientes monitorados</h2><div id="pPac"></div></section>
+   <section><div class="titulo-linha"><h2 class="titulo">Alertas</h2><span class="filtro"><span class="cx"></span>Mostrar só os em andamento</span></div><div id="pAl"></div></section>
+   <aside>
+    <h2 class="titulo">Mapa</h2><div id="mapa" class="cartao"><svg id="pMap" width="360" height="300" viewBox="0 0 360 300"></svg></div>
+    <section class="cartao simulador"><h2 class="titulo">Simulador de pulseiras</h2>
+     <p class="ajuda">Para a demonstração. Os cenários enviam WhatsApp de verdade para os contatos cadastrados.</p>
+     <div class="cenarios" id="pCen"></div>
+     <p class="sim-status" id="pSim">Parado</p>
+     <div class="sim-acoes"><span class="sms-btn sms-btn--secundaria" id="pStop"><i class="fa-solid fa-stop"></i>Parar simulador</span><span class="sms-btn"><i class="fa-solid fa-rotate-left"></i>Zerar demonstração</span></div>
+     <span class="filtro"><span class="cx on"><i class="fa-solid fa-check"></i></span>Tocar som em alerta crítico</span>
+    </section>
+   </aside>
+  </main>
+ </div></div>
+ <div class="ask" id="ask">
+  <svg class="cd" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="40" fill="none" stroke="#22375c" stroke-width="7"/><circle id="askArc" cx="46" cy="46" r="40" fill="none" stroke="#3d9be9" stroke-width="7" stroke-linecap="round" transform="rotate(-90 46 46)" stroke-dasharray="251 251"/><text id="askN" x="46" y="58" text-anchor="middle">20</text></svg>
+  <div class="pod" id="askPod"><span class="btn t"></span><span class="btn b"></span><span class="bar" id="askBar"></span></div>
+  <p>A pulseira vibra e pergunta:</p><b>“Você está bem?”</b>
+  <p class="res" id="askRes"></p>
+ </div>
+ <div class="phone" id="phone"><div class="scr">
+  <span class="clk">06:02</span>
+  <div class="top"><span class="av">PS</span><div><b>Pulso Salvador</b><span>avisos de saúde</span></div></div>
+  <div class="typing" id="phTy"><i></i><i></i><i></i></div>
+  <div class="msg" id="phMsg"><div class="hd"><i class="fa-solid fa-triangle-exclamation"></i>Pulso Salvador · URGENTE</div>Olá, Ana. A pulseira de José Santos detectou sinais graves: frequência cardíaca extrema (160 bpm) e oxigenação de 90%.<br><br><strong>O SAMU 192 já foi acionado</strong> para:<br>Liberdade, Salvador (endereço fictício)<br><br>Se puder, ligue para ele ou vá até ele agora.<time>06:02</time></div>
+ </div></div>
+ <svg id="cursor" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 3l22 13-10 2 6 11-4 2-6-11-8 7z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+ <span id="ripple"></span>
+ <div id="veil"></div>
+ <h2 class="abs h2" data-words=".14" data-in="244.6" data-out="261.2" style="left:120px;top:150px;width:1600px">O alerta sobe por etapas para evitar alarme falso.</h2>
+ <div class="abs tri" style="left:120px;top:420px;width:1680px">
+  <div data-in="246" data-out="261.2"><span class="n">1</span><h3>Detecta o risco</h3><p>Três leituras anormais seguidas, não um pico isolado.</p></div>
+  <div data-in="247.6" data-out="261.2"><span class="n">2</span><h3>Pergunta ao paciente</h3><p>“Você está bem?” São 20 segundos para responder na pulseira.</p></div>
+  <div data-in="249.2" data-out="261.2"><span class="n">3</span><h3>Avisa a família</h3><p>WhatsApp com a localização e o que fazer agora.</p></div>
+  <div data-in="250.8" data-out="261.2"><span class="n">4</span><h3>Aciona quem precisa</h3><p>SAMU 192 no crítico, a USF na atenção e os Bombeiros se for preciso entrar na casa.</p></div>
+ </div>
+ <p class="abs h3 lime" data-in="253.6" data-out="261.2" style="left:120px;top:800px">A IA escreve o resumo. As regras clínicas decidem.</p>
+ <p class="abs body mute" data-in="255.2" data-out="261.2" style="left:120px;top:880px">Previsível e auditável: cada etapa fica registrada no alerta.</p>
+</section>
+
+<!-- 4:22 impacto -->
+<section class="sc" id="sIm" data-s="262" data-e="284">
+ <h2 class="abs h2" data-words=".14" data-in="262.5" data-out="283.2" style="left:120px;top:110px;width:1000px">Ganha o paciente, a saúde e a cidade.</h2>
+ <div class="abs imp" style="left:120px;top:330px;width:880px">
+  <div class="it" data-in="263.8" data-out="283.2"><span class="ico"><i class="fa-solid fa-people-roof"></i></span><div><h3>Paciente e família</h3><p>Socorro sem depender de alguém ligar. A família sabe na hora o que aconteceu e o que fazer.</p></div></div>
+  <div class="it" data-in="265.4" data-out="283.2"><span class="ico"><i class="fa-solid fa-truck-medical"></i></span><div><h3>Rede de saúde</h3><p>Menos alarme falso. A regulação recebe quem é, o histórico, os sinais e o endereço.</p></div></div>
+  <div class="it" data-in="267" data-out="283.2"><span class="ico"><i class="fa-solid fa-map-location-dot"></i></span><div><h3>Gestão urbana</h3><p>Mapa de alertas por bairro: mostra onde faltam ambulâncias e equipes de saúde da família.</p></div></div>
+ </div>
+ <svg class="abs" id="imMap" data-in="264.4" data-out="283.2" style="left:1080px;top:150px" width="760" height="700" viewBox="0 0 760 700" aria-hidden="true"></svg>
+ <p class="abs src" data-in="266" data-out="283.2" style="left:1110px;top:850px">Ilustração com dados fictícios</p>
+ <div class="abs" data-in="273.4" data-out="283.2" style="left:120px;top:900px;width:1680px;border-top:2px solid var(--navy3);padding-top:26px;display:flex;gap:60px">
+  <p class="body" style="font-size:28px;flex:1.2">Piloto de 90 dias com pacientes pós-infarto de um distrito sanitário, com a SMS, as USF e o SAMU 192.</p>
+  <p class="body mute" style="font-size:28px;flex:1">Como medir: tempo até o atendimento, reinternações em 30 dias e alertas falsos.</p>
+ </div>
+</section>
+
+<!-- 4:44 fechamento -->
+<section class="sc" id="sFm" data-s="284" data-e="300">
+ <p class="abs num" id="fimN" data-in="285" data-out="298.4" data-dy="0">0</p>
+ <p class="abs h1" data-in="288.6" data-out="298.4" style="left:0;right:0;top:600px;text-align:center;font-size:110px">vidas perdidas</p>
+ <p class="abs body mute" data-in="291.4" data-out="298.4" style="left:0;right:0;top:760px;text-align:center">para doenças do coração e da circulação em Salvador, de 2022 a 2024.</p>
+ <p class="abs h3" data-in="293.6" data-out="298.4" style="left:0;right:0;top:850px;text-align:center;font-size:44px">Uma a cada duas horas, em média. <span class="lime">E contando.</span></p>
+ <p class="abs src" data-in="295" data-out="298.4" style="left:120px;top:1000px">Óbitos por residência, CID-10 I00 a I99 (SIM/DATASUS), compilados no CardioBI do projeto</p>
+ <p class="abs" data-in="295" data-out="298.4" style="right:120px;top:992px;font:800 28px var(--f)">Pulso Salvador</p>
+</section>
+
+</div>
+
+<div id="ui">
+ <div id="start"><h1>Pulso Salvador</h1><p>Motion do pitch, 5:00 com trilha. Tela cheia: F. Pausar: espaço. Voltar ou avançar 10 s: setas.</p><div><button class="pbtn" id="go" type="button"><i class="fa-solid fa-play"></i>Assistir</button></div></div>
+ <div id="bar"><button id="bPlay" type="button" aria-label="Pausar"><i class="fa-solid fa-pause"></i></button><div id="prog" role="slider" aria-label="Posição" aria-valuemin="0" aria-valuemax="300"><i></i></div><span id="tm">0:00 / 5:00</span><button id="bFs" class="g" type="button" aria-label="Tela cheia"><i class="fa-solid fa-expand"></i></button></div>
+</div>
+
+<script>
+{
+'use strict';
+const DUR=300,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const Q=new URLSearchParams(location.search),RENDER=Q.has('render');
+if(RENDER)document.documentElement.classList.add('rendering');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,tw=(T,a,b)=>clamp((T-a)/(b-a),0,1);
+const eo=t=>1-Math.pow(1-t,3),eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const nz=(k,s)=>{const r=rng(k*7919+s*104729);r();return r()*2-1};
+
+/* ---------- palco ---------- */
+const stage=$('#stage');let SCALE=1;
+function fit(){SCALE=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*SCALE)/2}px,${(innerHeight-1080*SCALE)/2}px) scale(${SCALE})`;if(window.__glResize)window.__glResize()}
+addEventListener('resize',fit);fit();
+
+/* ---------- animação declarativa: data-in / data-out em segundos absolutos ---------- */
+for(const el of $$('[data-words]')){const b=+el.dataset.in,st=+el.dataset.words,o=el.dataset.out;el.innerHTML=el.textContent.trim().split(/\s+/).map((w,i)=>`<span class="w" data-in="${(b+i*st).toFixed(2)}"${o?` data-out="${o}"`:''} data-dy="22">${w}</span>`).join(' ');el.removeAttribute('data-in');el.removeAttribute('data-out');el.style.opacity=1}
+const SC=$$('.sc').map(el=>({el,id:el.id,s:+el.dataset.s,e:+el.dataset.e,an:[...el.querySelectorAll('[data-in]')].map(a=>({el:a,i:+a.dataset.in,o:a.dataset.out?+a.dataset.out:null,dy:a.dataset.dy?+a.dataset.dy:26}))}));
+function anim(a,T){const i=eo(tw(T,a.i,a.i+.9)),o=a.o===null?1:1-eio(tw(T,a.o,a.o+.6)),v=i*o;a.el.style.opacity=v.toFixed(3);a.el.style.transform=a.dy&&i<1?`translateY(${((1-i)*a.dy).toFixed(1)}px)`:''}
+
+/* ---------- 0:00 abertura: linha de pulso ---------- */
+const BEAT_A=[];for(let b=1.5;b<15;b+=1)BEAT_A.push(b);
+const XA=T=>(T-1)*1920/14,YA0=860;
+const qrs=dx=>-10*Math.exp(-Math.pow((dx+44)/11,2))+12*Math.exp(-Math.pow((dx+9)/3.5,2))-175*Math.exp(-Math.pow(dx/4.2,2))+46*Math.exp(-Math.pow((dx-9)/4.2,2))-24*Math.exp(-Math.pow((dx-48)/14,2));
+const yA=x=>{let y=YA0;for(const b of BEAT_A){const d=x-XA(b);if(d>-80&&d<90)y+=qrs(d)}return y};
+{let d='';for(let x=0;x<=1920;x+=2)d+=(x?'L':'M')+x+' '+yA(x).toFixed(1);$('#ecgP').setAttribute('d',d);$('#ecgW').setAttribute('d',d)}
+function updAb(T){const hx=clamp(XA(T),0,1920),hy=yA(hx);$('#ecgMr').setAttribute('width',hx.toFixed(1));const g=$('#ecgFade');g.setAttribute('x1',(hx-1300).toFixed(1));g.setAttribute('x2',hx.toFixed(1));
+ const on=T>1&&T<15.2?1:0,fo=1-tw(T,14.4,15.6);for(const id of['ecgHead','ecgHalo']){const c=$('#'+id);c.setAttribute('cx',hx.toFixed(1));c.setAttribute('cy',hy.toFixed(1));c.style.opacity=on*fo*(id==='ecgHalo'?.16:1)}$('#ecgP').parentNode.style.opacity=fo}
+
+/* ---------- 0:16 problema: Salvador ao amanhecer ---------- */
+const BEAT_P=[16.5,17.5,18.5,19.5,20.5,21.5,22.5,23.5,24.3,25.15,25.95,26.7,27.4,28.05,28.65,29.2,29.7,30.35,30.65,31.45,31.7,32.55];
+let JW={x:1200,y:600};
+{const r=rng(7);let x=-20,b='',wd='',wl='';const lit=[];
+ while(x<1940){const w=60+r()*120,h=180+r()*380,y=1080-h;b+=`M${x.toFixed(0)} 1080V${y.toFixed(0)}h${w.toFixed(0)}V1080z`;
+  for(let wy=y+24;wy<1060;wy+=36)for(let wx=x+14;wx<x+w-22;wx+=28){const q=r();const rr=`M${wx.toFixed(0)} ${wy.toFixed(0)}h14v18h-14z`;if(q<.1)wl+=rr;else if(q<.55)wd+=rr;if(!lit.length&&x>1130&&wy>620&&wy<700&&wx>1150)lit.push([wx,wy])}
+  x+=w+4+r()*10}
+ $('#bld').setAttribute('d',b);$('#winD').setAttribute('d',wd);$('#winL').setAttribute('d',wl);if(lit.length)JW={x:lit[0][0]+7,y:lit[0][1]+9};
+ $('#jw').setAttribute('x',JW.x-9);$('#jw').setAttribute('y',JW.y-11);$('#jwG').setAttribute('cx',JW.x);$('#jwG').setAttribute('cy',JW.y)}
+const qrsS=dx=>-6*Math.exp(-Math.pow((dx+22)/6,2))-95*Math.exp(-Math.pow(dx/2.6,2))+26*Math.exp(-Math.pow((dx-5)/2.6,2))-14*Math.exp(-Math.pow((dx-26)/8,2));
+function updPr(T){const z=eio(tw(T,23.5,34.5)),s=mix(1,3.1,z),tx=mix(JW.x,1380,z),ty=mix(JW.y,560,z),tr=`translate(${(tx-JW.x*s).toFixed(1)} ${(ty-JW.y*s).toFixed(1)}) scale(${s.toFixed(4)})`;
+ $('#cityA').setAttribute('transform',tr);$('#cityB').setAttribute('transform',tr);
+ $('#dawn').style.opacity=(.15+.85*tw(T,16,46)).toFixed(3);
+ const lit=eo(tw(T,18.4,19.6));$('#jw').style.opacity=lit;$('#jwG').style.opacity=lit*(.85+.15*Math.sin(T*3));
+ $('#cityVeil').style.opacity=(.62*eio(tw(T,32.6,34.4))+.26*eio(tw(T,46.2,47.4))).toFixed(3);
+ if(T>24&&T<33.6){let d='';for(let x=0;x<=680;x+=2){const tt=T-(680-x)/170;let y=110;for(const b of BEAT_P){const dx=(tt-b)*170;if(dx>-40&&dx<45)y+=qrsS(dx)}d+=(x?'L':'M')+x+' '+y.toFixed(1)}$('#prEcgP').setAttribute('d',d)}}
+
+/* ---------- 1:02 causa ---------- */
+function updCa(T){const a=eio(tw(T,64.2,67.4));$('#caL1').setAttribute('x2',(300+760*a).toFixed(1));const b=eo(tw(T,67.2,70.4));$('#caL2').setAttribute('x2',(1060+760*b).toFixed(1));
+ const fo=1-tw(T,74.2,74.8);$('#caL1').style.opacity=fo;$('#caL2').style.opacity=fo*(1-.6*tw(T,70,74));
+ const p=eo(tw(T,75.4,82.4));$('#caN').textContent=Math.round(180*p);const L=1445.1,lp=(p*3)%1||(p>=1?1:0);$('#caArc').setAttribute('stroke-dasharray',`${(lp*L).toFixed(1)} ${L}`);$('#caH').textContent=Math.min(3,Math.floor(p*3+1e-6))+' h';
+ $('#caP3').style.color=T>87.6?`rgb(255,122,107)`:'';}
+
+/* ---------- 1:34 estudo: 701 pacientes do PERSISST ---------- */
+const dc=$('#dots'),dx=dc.getContext('2d');
+const N1=701,C1=41,SP1=27,R47=(()=>{const r=rng(47),s=new Set();while(s.size<47)s.add(Math.floor(r()*N1));return[...s]})(),R10=R47.slice(0,10);
+const LIT={};R47.forEach((k,i)=>LIT[k]=99.6+i*(6.4/47));
+const N2=3845,C2=93,SP2=12;
+function updEs(T){dx.clearRect(0,0,1120,560);
+ if(T<112.2){const fo=1-tw(T,111.4,112.2);for(let k=0;k<N1;k++){const c=k%C1,r=Math.floor(k/C1),ap=eo(tw(T,94.8+c*.05+r*.02,95.6+c*.05+r*.02));if(ap<=0)continue;const x=14+c*SP1,y=14+r*SP1;let col='#2c4170',rad=8.5;const lt=LIT[k];
+   if(lt!==undefined&&T>=lt){const q=tw(T,lt,lt+.35);col='#ff7a6b';rad=8.5+3*(1-q)}
+   dx.globalAlpha=ap*fo;dx.fillStyle=col;dx.beginPath();dx.arc(x,y,rad,0,7);dx.fill();
+   if(lt!==undefined&&R10.includes(k)&&T>107.4){const q=(T-107.4)%1.6/1.6;dx.strokeStyle='#c6f432';dx.lineWidth=3;dx.globalAlpha=fo*(1-q)*.9;dx.beginPath();dx.arc(x,y,10+q*12,0,7);dx.stroke()}}
+  let n=0;for(const k of R47)if(T>=LIT[k])n++;$('#esN').textContent=n}
+ else{const p=eo(tw(T,112.8,118.4)),shown=Math.round(N2*p),fo=1-tw(T,123,123.6);$('#esN2').textContent=fmt(shown);dx.globalAlpha=fo;
+  for(let k=0;k<shown;k++){const c=k%C2,r=Math.floor(k/C2);dx.fillStyle=k>shown-60?'#c6f432':'#5d76a8';dx.fillRect(6+c*SP2,6+r*SP2,7,7)}}
+ dx.globalAlpha=1}
+
+/* ---------- 2:16 solução: hub ---------- */
+const HUB={p:[330,635],c:[930,635],o:[[1560,435],[1560,655],[1560,875]]};
+function updSo(T){const s=$('#hubSvg');const a=tw(T,139,140.4)*(1-tw(T,145.4,146));if(a<=0){s.innerHTML='';return}
+ const segs=[[HUB.p,HUB.c],...HUB.o.map(o=>[HUB.c,o])];let h='';
+ segs.forEach(([A,B],i)=>{const sx=A[0]+(i?95:75),ex=B[0]-(i?55:95),ay=A[1],by=B[1],m=(sx+ex)/2,d=`M${sx} ${ay}C${m} ${ay} ${m} ${by} ${ex} ${by}`;
+  h+=`<path d="${d}" fill="none" stroke="#22375c" stroke-width="4"/>`;
+  for(let j=0;j<3;j++){const f=((T*.45+j/3+i*.13)%1);const t=f,x=(1-t)**3*sx+3*(1-t)**2*t*m+3*(1-t)*t*t*m+t**3*ex,y=(1-t)**3*ay+3*(1-t)**2*t*ay+3*(1-t)*t*t*by+t**3*by;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#c6f432" opacity="${(Math.sin(Math.PI*t)).toFixed(2)}"/>`}});
+ s.innerHTML=`<g opacity="${a.toFixed(3)}">${h}</g>`}
+
+/* ---------- 4:22 impacto e mapa do painel: contorno ilustrativo de Salvador ---------- */
+const SSA=[[-13.0105,-38.5326],[-13.004,-38.5335],[-12.9975,-38.53],[-12.988,-38.5245],[-12.978,-38.5175],[-12.969,-38.5125],[-12.959,-38.5085],[-12.949,-38.506],[-12.94,-38.511],[-12.93,-38.518],[-12.9235,-38.5225],[-12.918,-38.515],[-12.912,-38.504],[-12.905,-38.496],[-12.896,-38.493],[-12.885,-38.496],[-12.872,-38.499],[-12.858,-38.498],[-12.845,-38.493],[-12.832,-38.488],[-12.82,-38.484],[-12.812,-38.478],[-12.815,-38.465],[-12.83,-38.45],[-12.848,-38.438],[-12.865,-38.425],[-12.88,-38.405],[-12.895,-38.38],[-12.908,-38.35],[-12.918,-38.325],[-12.93,-38.323],[-12.942,-38.335],[-12.952,-38.35],[-12.956,-38.364],[-12.959,-38.385],[-12.966,-38.404],[-12.976,-38.422],[-12.985,-38.437],[-12.995,-38.45],[-13.004,-38.462],[-13.01,-38.476],[-13.012,-38.49],[-13.011,-38.505],[-13.012,-38.52]];
+function projector(w,h,pad){const la=SSA.map(p=>p[0]),lo=SSA.map(p=>p[1]),k=Math.cos(12.93*Math.PI/180),minX=Math.min(...lo)*k,maxX=Math.max(...lo)*k,minY=-Math.max(...la),maxY=-Math.min(...la),s=Math.min((w-2*pad)/(maxX-minX),(h-2*pad)/(maxY-minY)),ox=(w-(maxX-minX)*s)/2,oy=(h-(maxY-minY)*s)/2;return(lat,lng)=>[ox+(lng*k-minX)*s,oy+(-lat-minY)*s]}
+const shapeD=pr=>SSA.map((p,i)=>(i?'L':'M')+pr(p[0],p[1]).map(v=>v.toFixed(1)).join(' ')).join('')+'Z';
+const BAIRROS=[['Liberdade',-12.944,-38.489,1],['Itapuã',-12.948,-38.366,.8],['Cajazeiras',-12.898,-38.404,.9],['Pituba',-13.0,-38.457,.5],['Brotas',-12.985,-38.495,.7],['Cabula',-12.955,-38.46,.6],['Pau da Lima',-12.925,-38.445,.85],['São Marcos',-12.915,-38.433,.6],['Periperi',-12.862,-38.476,.9],['Paripe',-12.826,-38.47,.7],['Sussuarana',-12.932,-38.456,.75],['Federação',-12.998,-38.505,.4],['Imbuí',-12.97,-38.435,.35],['Valéria',-12.882,-38.437,.8],['Castelo Branco',-12.913,-38.418,.65],['Tancredo Neves',-12.945,-38.449,.7],['Boca do Rio',-12.98,-38.425,.45],['Lobato',-12.903,-38.482,.6],['Uruguai',-12.926,-38.496,.55]];
+{const pr=projector(760,700,40),m=$('#imMap');m.innerHTML=`<defs><radialGradient id="hot"><stop offset="0" stop-color="#ff7a6b" stop-opacity=".9"/><stop offset=".45" stop-color="#ff7a6b" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a6b" stop-opacity="0"/></radialGradient></defs><path d="${shapeD(pr)}" fill="#14233f" stroke="#3a4f78" stroke-width="2"/>`+BAIRROS.map((b,i)=>{const[x,y]=pr(b[1],b[2]);return`<g class="bd" data-i="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(26+b[3]*44).toFixed(0)}" fill="url(#hot)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#ffd0c8"/></g>`}).join('')}
+const BD=$$('#imMap .bd');
+function updIm(T){BD.forEach((g,i)=>{const t0=266+i*.32,v=eo(tw(T,t0,t0+1.2));g.style.opacity=(v*(.75+.25*Math.sin(T*2+i))).toFixed(3)})}
+
+/* ---------- 4:44 fechamento ---------- */
+function updFm(T){$('#fimN').textContent=fmt(12558*eo(tw(T,285.1,291.6)))}
+
+/* ---------- 3:18 painel da Central (mesmas regras e textos do painel do repositório) ---------- */
+const PAC=[
+ {id:'P001',nome:'José Santos',idade:68,perfil:'cardiaco_pos_alta',bairro:'Liberdade',lat:-12.9437,lng:-38.489,condicao:'Infarto agudo do miocárdio, alta hospitalar há 20 dias',familia:'Ana Santos (filha)'},
+ {id:'P002',nome:'Maria de Lourdes',idade:79,perfil:'idoso_sozinho',bairro:'Itapuã',lat:-12.9476,lng:-38.3634,condicao:'Hipertensão; mora sozinha; histórico de quedas',familia:'Carlos Lourdes (neto)',moraSozinho:1},
+ {id:'P003',nome:'Rafael Oliveira',idade:34,perfil:'epilepsia',bairro:'Cajazeiras',lat:-12.8975,lng:-38.404,condicao:'Epilepsia com crises tônico-clônicas',familia:'Juliana Oliveira (esposa)'}];
+const PERFIL={cardiaco_pos_alta:'Cardíaco pós-alta',idoso_sozinho:'Idosa que mora sozinha',epilepsia:'Epilepsia'};
+const STATUS={detectado:['Alerta detectado','fa-bell','info'],aguardando_paciente:['A pulseira perguntou ao paciente se está bem','fa-hourglass-half','info'],agravado:['Quadro agravado','fa-arrow-trend-up','erro'],samu_acionado:['SAMU 192 acionado','fa-truck-medical','erro'],familia_notificada:['Família avisada pelo WhatsApp','fa-comment-medical','info'],aguardando_contato:['Aguardando o contato confirmar','fa-hourglass-half','info'],resolvido_paciente:['Paciente confirmou que está bem','fa-circle-check','sucesso']};
+const NIVEL={normal:['Normal','fa-circle-check','sucesso'],atencao:['Atenção','fa-triangle-exclamation','atencao'],critico:['Crítico','fa-circle-exclamation','erro']};
+const ic=f=>`<i class="fa-solid ${f}" aria-hidden="true"></i>`,badge=n=>{const[t,i,tom]=NIVEL[n];return`<span class="sms-badge sms-badge--${tom}">${ic(i)}${t}</span>`};
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const P0=198,WARP=[12.2,20,1.5];
+const D=ts=>ts+WARP[2]*clamp(ts-WARP[0],0,WARP[1]-WARP[0]);
+const hhmmss=ts=>{const s=6*3600+60+48+Math.floor(D(ts));return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function sig(p,k){if(p==='P001'){if(k<6)return{fc:74+Math.round(4*nz(k,1)),spo2:96+Math.round(nz(k,2)),mov:'normal'};return{fc:Math.round(Math.min(160+2*nz(k,3),97+(k-6)*4.7)),spo2:Math.round(Math.max(90,95-(k-6)*.42)),mov:'normal',ri:k>=10?1:0}}
+ if(p==='P002'){if(k>=36&&k<43.2)return{fc:100+Math.round(5*nz(k,4)),spo2:95,mov:'parado',queda:1};if(k>=43.2)return{fc:Math.round(Math.max(80,98-(k-43)*3.5)),spo2:96,mov:'normal'};return{fc:76+Math.round(4*nz(k,5)),spo2:95+Math.round(nz(k,6)),mov:'normal'}}
+ return{fc:70+Math.round(4*nz(k,7)),spo2:97+Math.round(nz(k,8)),mov:'normal'}}
+const nivelP=(p,ts)=>p==='P001'?(ts>=20?'critico':ts>=10?'atencao':'normal'):p==='P002'?(ts>=36&&ts<43.2?'critico':'normal'):'normal';
+const RES1='José Santos, 68 anos, com infarto agudo do miocárdio e alta hospitalar há 20 dias. Frequência cardíaca de 160 bpm, SpO2 de 90% e ritmo irregular; não respondeu à pergunta da pulseira. Local: Liberdade, Salvador (endereço fictício) (-12.9437, -38.489). Contato: Ana Santos (filha).';
+const RES2='Maria de Lourdes, 79 anos. Hipertensão; mora sozinha; histórico de quedas. Queda detectada; imóvel após a queda. FC 104 bpm, SpO2 95%. Local: Itapuã, Salvador (endereço fictício). MORA SOZINHA: pode ser necessário acesso forçado ao imóvel.';
+function alertas(ts){const L=[];
+ if(ts>=11){const h=[[11,'detectado','Frequência cardíaca alta e ritmo irregular'],[12.2,'aguardando_paciente','Pulseira: “Você está bem? Toque para confirmar.”'],[20,'agravado','Frequência cardíaca extrema (160 bpm)'],[21.4,'samu_acionado','Regulação recebeu o alerta com a localização'],[24,'familia_notificada','WhatsApp para Ana Santos (filha)']].filter(x=>ts>=x[0]);
+  const crit=ts>=20,enc=ts>=24;L.push({id:'A1',p:PAC[0],t0:11,h,nivel:crit?'critico':'atencao',enc,motivos:crit?['Frequência cardíaca extrema (160 bpm)','Oxigenação baixa (90%)','Ritmo cardíaco irregular']:['Frequência cardíaca alta (121 bpm)','Ritmo cardíaco irregular'],samu:ts>=21.4?21.4:null,resumo:ts>=21.4?RES1.slice(0,Math.floor(RES1.length*tw(ts,21.6,25))):'',msg:ts>=24,principal:ts>=21.4?'samu_acionado':h[h.length-1][1]})}
+ if(ts>=36){const h=[[36,'detectado','Queda seguida de imobilidade'],[37,'aguardando_contato','Aguardando confirmação de Carlos Lourdes (neto)'],[43.2,'resolvido_paciente','Paciente tocou “Estou bem” na pulseira']].filter(x=>ts>=x[0]);
+  L.unshift({id:'A2',p:PAC[1],t0:36,h,nivel:'critico',enc:ts>=43.2,motivos:['Queda detectada','Imóvel após a queda'],samu:null,resumo:ts>=37?RES2:'',msg:false,principal:h[h.length-1][1],contato:1})}
+ return L}
+function spark(p,ts){const k1=Math.floor(ts),v=[];for(let k=Math.max(-24,k1-29);k<=k1;k++)v.push(sig(p,k).fc);const min=Math.min(40,...v),max=Math.max(160,...v),y=x=>34-((x-min)/(max-min))*32;
+ return`<svg class="sparkline" viewBox="0 0 100 36" preserveAspectRatio="none"><line class="limite" x1="0" x2="100" y1="${y(120)}" y2="${y(120)}" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline class="serie" points="${v.map((x,i)=>`${(i/(v.length-1)*100).toFixed(1)},${y(x).toFixed(1)}`).join(' ')}" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+const MOV={normal:['Movimento normal','fa-person-walking'],parado:['Imóvel','fa-person']};
+function htmlPac(ts){const k=Math.floor(ts);return PAC.map(p=>{const l=sig(p.id,k),n=nivelP(p.id,ts),[mt,mi]=MOV[l.mov];
+ return`<article class="cartao paciente ${n}"><div class="paciente-topo"><div><h3>${p.nome}, ${p.idade} anos</h3><p class="meta">${PERFIL[p.perfil]} · ${p.bairro}</p></div>${badge(n)}</div>
+ <div class="sinais"><div class="sinal ${l.fc>=120||l.fc<=50?'ruim':''}"><div class="rotulo">Freq. cardíaca</div><div class="numero">${l.fc}<small>bpm</small></div></div><div class="sinal ${l.spo2<92?'ruim':''}"><div class="rotulo">Oxigenação</div><div class="numero">${l.spo2}<small>%</small></div></div></div>
+ ${spark(p.id,ts)}<div class="tags"><span class="tag">${ic(mi)}${mt}</span>${l.queda?`<span class="sms-badge sms-badge--erro">${ic('fa-person-falling')}Queda</span>`:''}${l.ri?`<span class="sms-badge sms-badge--atencao">${ic('fa-heart-crack')}Ritmo irregular</span>`:''}${p.moraSozinho?`<span class="tag">${ic('fa-house-user')}Mora sozinha</span>`:''}<span class="tag">${ic('fa-clock')}${hhmmss(ts)}</span></div></article>`}).join('')}
+function htmlAl(ts){const L=alertas(ts);if(!L.length)return`<div class="vazio">${ic('fa-circle-check')}Nenhum alerta no momento. Todos os pacientes estão estáveis.</div>`;
+ return L.map(a=>{const[st,si,tom]=STATUS[a.principal],fim=a.enc?a.h[a.h.length-1][0]:ts,p=a.p;
+  const tempo=a.h.map(h=>`<li><span class="quando">+${mmss(D(h[0])-D(a.t0))}</span><strong>${STATUS[h[1]][0]}</strong><span class="det">${h[2]}</span></li>`).join('');
+  const acoes=[];if(!a.h.some(h=>h[1]==='resolvido_paciente')&&(!a.enc||a.samu))acoes.push(`<span class="sms-btn ${a.principal==='aguardando_paciente'?'sms-btn--primaria':'sms-btn--secundaria'}" data-acao="${a.id}">${ic('fa-hand-pointer')}Simular “Estou bem” na pulseira</span>`);
+  if(a.contato&&!a.enc)acoes.push(`<span class="sms-btn sms-btn--sucesso">${ic('fa-phone')}Registrar confirmação do contato</span>`);
+  return`<article class="cartao alerta ${a.nivel} ${a.enc?'encerrado':''}"><div class="alerta-topo"><div class="quem"><h3>${p.nome}, ${p.idade} anos · ${PERFIL[p.perfil]}</h3><p class="meta">${p.condicao}</p></div><div class="cronometro"><span class="numero">${mmss(D(fim)-D(a.t0))}</span><small>${a.enc?'duração':'desde a detecção'}</small></div></div>
+  <div class="selos"><span class="status-principal ${tom}">${ic(si)}${st}</span>${badge(a.nivel)}${a.enc?`<span class="sms-badge sms-badge--info">${ic('fa-lock')}Encerrado</span>`:''}</div>
+  <ul class="motivos">${a.motivos.map(m=>`<li>${m}</li>`).join('')}</ul>
+  ${a.samu?`<div class="orgaos"><span class="orgao samu">${ic('fa-truck-medical')}SAMU 192 · ${hhmmss(a.samu)}</span></div>`:''}
+  <div class="bloco local"><div><h4>Localização</h4><p>${p.bairro}, Salvador (endereço fictício) · ${p.lat}, ${p.lng}</p></div><span class="sms-btn">${ic('fa-location-dot')}Ver no mapa</span></div>
+  ${a.resumo?`<div class="bloco resumo"><h4>Resumo para a regulação do SAMU 192</h4><p>${a.resumo}</p></div>`:''}
+  ${a.msg?`<div class="bloco"><span class="sum">Ver mensagem enviada para ${p.familia}</span></div>`:''}
+  <ol class="linha-tempo">${tempo}</ol>${acoes.length?`<div class="acoes">${acoes.join('')}</div>`:''}</article>`}).join('')}
+const prM=projector(360,300,26);$('#pMap').innerHTML=`<rect width="360" height="300" fill="#cfe0ee"/><path d="${shapeD(prM)}" fill="#f6f4ef" stroke="#b9c7d3" stroke-width="1.2"/><g id="pMk"></g>`;
+const CEN=[['infarto','Infarto','José · cardíaco'],['queda','Queda','Maria · mora sozinha'],['crise','Crise longa','Rafael · passa do limite'],['crise_curta','Crise curta','Rafael · passa sozinha'],['normal','Tudo normal','sinais estáveis']];
+const simAt=ts=>ts>=5.2&&ts<24?['infarto',ts-5.2]:ts>=33.8&&ts<43.2?['queda',ts-33.8]:null;
+const cache={};const setH=(id,h)=>{if(cache[id]!==h){cache[id]=h;$('#'+id).innerHTML=h}};
+const COR={normal:'#1e7d3c',atencao:'#8a5a00',critico:'#b5292e'};
+function updPainel(ts){
+ setH('pPac',htmlPac(ts));setH('pAl',htmlAl(ts));
+ $('#pClock').textContent='Ao vivo · '+hhmmss(ts);
+ const L=alertas(ts),ab=L.filter(a=>!a.enc),cr=ab.filter(a=>a.nivel==='critico').length;
+ $('#pStrip').style.display=ab.length?'flex':'none';$('#pStripT').textContent=ab.length?`${ab.length} alerta${ab.length>1?'s':''} em andamento${cr?`, ${cr} crítico${cr>1?'s':''}`:''}: ${ab.map(a=>a.p.nome).join(', ')}.`:'';
+ $('#pCs').textContent=L.some(a=>a.samu)?'1':'';
+ setH('pMk',PAC.map(p=>{const[x,y]=prM(p.lat,p.lng),n=nivelP(p.id,ts),open=L.some(a=>a.p.id===p.id&&!a.enc);return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${open?14:9}" fill="${COR[n]}" fill-opacity=".75" stroke="${COR[n]}" stroke-width="2"/>`}).join(''));
+ const sm=simAt(ts);setH('pCen',CEN.map(c=>`<span class="cenario" data-cenario="${c[0]}" aria-pressed="${!!sm&&sm[0]===c[0]}">${c[1]}<small>${c[2]}</small></span>`).join(''));
+ $('#pSim').textContent=sm?`Simulando “${sm[0]==='infarto'?'Infarto':'Queda'}” · ${mmss(sm[1]*2)}`:ts>=43.2?'Simulação encerrada: Paciente confirmou que está bem.':ts>=24?'Simulação encerrada: SAMU 192 acionado.':'Parado';
+ $('#pStop').style.opacity=sm?1:.5}
+const CAM=[[0,1.12,960,482],[11,1.12,960,482],[13,1.3,860,450],[29.4,1.3,860,450],[31.6,1.12,960,482],[36,1.12,960,482],[37.6,1.3,860,450],[45.4,1.3,860,450],[46.8,1.12,960,482]];
+function cam(ts){let a=CAM[0],b=CAM[0];for(let i=0;i<CAM.length-1;i++)if(ts>=CAM[i][0]){a=CAM[i];b=CAM[i+1]}if(ts>=CAM[CAM.length-1][0])a=b=CAM[CAM.length-1];const t=a===b?0:eio(tw(ts,a[0],b[0]));return[mix(a[1],b[1],t),mix(a[2],b[2],t),mix(a[3],b[3],t)]}
+function rectOf(sel){const el=$(sel);if(!el)return null;const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return[(r.left-s.left+r.width/2)/SCALE,(r.top-s.top+r.height/2)/SCALE]}
+const CUR=[[5.2,'[data-cenario="infarto"]',3.6],[33.8,'[data-cenario="queda"]',3.6],[43.2,'[data-acao="A2"]',3.2]];
+function updSi(T){const ts=T-P0;updPainel(ts);const[s,cx,cy]=cam(ts);$('#pcam').style.transform=`translate(${(960-cx*s).toFixed(1)}px,${(540-cy*s).toFixed(1)}px) scale(${s.toFixed(4)})`;
+ // cursor do simulador
+ let cOp=0,cp=[1500,760],rp=0,rpos=null;for(const c of CUR){const[tc,sel,lead]=c;if(ts>tc-lead&&ts<tc+1.4){const tg=rectOf(sel)||c.last;if(!tg)continue;c.last=tg;const st=[tg[0]+260,tg[1]+180],m=eio(tw(ts,tc-lead+.3,tc-.2));cp=[mix(st[0],tg[0],m),mix(st[1],tg[1],m)];cOp=tw(ts,tc-lead,tc-lead+.4)*(1-tw(ts,tc+.8,tc+1.4));if(ts>tc&&ts<tc+.7){rp=1-tw(ts,tc,tc+.7);rpos=tg}}}
+ const cu=$('#cursor');cu.style.opacity=cOp;cu.style.transform=`translate(${(cp[0]-4).toFixed(1)}px,${(cp[1]-3).toFixed(1)}px)`;const ri=$('#ripple');ri.style.opacity=rp;if(rpos)ri.style.transform=`translate(${rpos[0].toFixed(1)}px,${rpos[1].toFixed(1)}px) scale(${(1.6-rp).toFixed(3)})`;
+ // pulseira pergunta: José (sem resposta) e Maria (responde)
+ const ask=$('#ask');let aOp=0,n=20,res='',bar='#3d9be9',arc=1;
+ if(ts>14&&ts<21){aOp=tw(ts,14,14.5)*(1-tw(ts,20.4,21));const p=tw(ts,14.4,19.8);n=Math.ceil(20*(1-p));arc=1-p;if(ts>19.8){res='<span class="coral">Sem resposta. O alerta sobe para crítico.</span>';bar='#ff3b30'}}
+ else if(ts>38&&ts<46.2){aOp=tw(ts,38,38.5)*(1-tw(ts,45.6,46.2));const p=tw(ts,38.4,43.2)*.3;n=Math.ceil(20*(1-p));arc=1-p;if(ts>43.2){res='<span class="lime" style="color:#7ee08f">Ela tocou na borda: “Estou bem”.</span>';bar='#2bd98f'}}
+ ask.style.opacity=aOp.toFixed(3);ask.style.transform=`translateY(${((1-eo(Math.min(1,aOp*1.2)))*30).toFixed(1)}px)`;
+ if(aOp>0){$('#askN').textContent=n;$('#askArc').setAttribute('stroke-dasharray',`${(251*arc).toFixed(1)} 251`);$('#askRes').innerHTML=res;const bl=bar==='#3d9be9'?(.35+.65*Math.abs(Math.sin(ts*4))):1;const b=$('#askBar');b.style.background=bar;b.style.opacity=bl;b.style.boxShadow=`0 0 ${(18*bl).toFixed(0)}px ${bar}`;$('#askPod').style.transform=bar==='#3d9be9'&&Math.sin(ts*30)>.6&&(ts%1.2)<.45?`translateX(${(2*Math.sin(ts*90)).toFixed(1)}px)`:''}
+ // celular da família
+ const ph=$('#phone'),po=tw(ts,24.6,25.4)*(1-tw(ts,31,31.8));ph.style.opacity=po.toFixed(3);ph.style.transform=`translateX(${((1-eo(tw(ts,24.6,25.6)))*120+eio(tw(ts,31,31.8))*120).toFixed(1)}px)`;
+ $('#phTy').style.opacity=ts>25.2&&ts<26.6?1:0;const mo=eo(tw(ts,26.6,27.2));$('#phMsg').style.opacity=mo;$('#phMsg').style.transform=`translateY(${((1-mo)*12).toFixed(1)}px)`;
+ // véu da triagem
+ $('#veil').style.opacity=(.95*eio(tw(ts,46,47))).toFixed(3)}
+
+/* ---------- 2:48 pulseira 3D (mesmo modelo da página da pulseira) ---------- */
+const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+const m4={id:()=>{const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},mul:(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
+ T:(x,y,z)=>{const m=m4.id();m[12]=x;m[13]=y;m[14]=z;return m},RX:a=>{const m=m4.id(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m},RY:a=>{const m=m4.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m},RZ:a=>{const m=m4.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m},
+ persp:(fy,as,n,f)=>{const t=1/Math.tan(fy/2),m=new Float32Array(16);m[0]=t/as;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m},
+ look:(e,c,u)=>{const z=V3.norm(V3.sub(e,c)),x=V3.norm(V3.cross(u,z)),y=V3.cross(z,x),m=m4.id();m[0]=x[0];m[4]=x[1];m[8]=x[2];m[1]=y[0];m[5]=y[1];m[9]=y[2];m[2]=z[0];m[6]=z[1];m[10]=z[2];m[12]=-V3.dot(x,e);m[13]=-V3.dot(y,e);m[14]=-V3.dot(z,e);return m},
+ xp:(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]};
+const lin=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255].map(c=>Math.pow(c/255,2.2))};
+const G=()=>({p:[],n:[],i:[]});
+function grid(nu,nv,f){const g=G();for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const r=f(i/nu,j/nv);g.p.push(r[0],r[1],r[2]);g.n.push(r[3],r[4],r[5])}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+nu+1;g.i.push(a,c,a+1,a+1,c,c+1)}return g}
+const sp=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e);
+function box(A,B,C,e1=.3,e2=.36,nu=72,nv=40){return grid(nu,nv,(u,v)=>{const U=(u*2-1)*Math.PI,W=(v-.5)*Math.PI,cv=Math.cos(W),sv=Math.sin(W),cu=Math.cos(U),su=Math.sin(U);const nx=sp(cv,2-e1)*sp(cu,2-e2)/A,ny=sp(sv,2-e1)/B,nz2=sp(cv,2-e1)*sp(su,2-e2)/C,l=Math.hypot(nx,ny,nz2)||1;return[A*sp(cv,e1)*sp(cu,e2),B*sp(sv,e1),C*sp(cv,e1)*sp(su,e2),nx/l,ny/l,nz2/l]})}
+function lathe(pr,seg=64){const pts=[],N=t=>{const l=Math.hypot(t[0],t[1])||1;return[-t[1]/l,t[0]/l]};pr.forEach((P,k)=>{const A=pr[k-1]||P,B=pr[k+1]||P;if(P[2]&&k>0&&k<pr.length-1){pts.push([P[0],P[1],...N([P[0]-A[0],P[1]-A[1]])],[P[0],P[1],...N([B[0]-P[0],B[1]-P[1]])])}else pts.push([P[0],P[1],...N([B[0]-A[0],B[1]-A[1]])])});const nv=pts.length-1;return grid(seg,nv,(u,v)=>{const q=pts[Math.round(v*nv)],a=u*2*Math.PI,c=Math.cos(a),s=Math.sin(a);return[q[0]*c,q[1],q[0]*s,q[2]*c,q[3],q[2]*s]})}
+function xf(g,f){for(let k=0;k<g.p.length;k+=3){const r=f(g.p[k],g.p[k+1],g.p[k+2],g.n[k],g.n[k+1],g.n[k+2]);for(let q=0;q<3;q++){g.p[k+q]=r[q];g.n[k+q]=r[q+3]}}return g}
+const mv=(g,x,y,z)=>xf(g,(a,b,c,d,e,f)=>[a+x,b+y,c+z,d,e,f]);
+function merge(...gs){const o=G();for(const g of gs){const b=o.p.length/3;for(const v of g.p)o.p.push(v);for(const v of g.n)o.n.push(v);for(const v of g.i)o.i.push(v+b)}return o}
+function taper(g,y0,y1,s0){const k=(1-s0)/(y1-y0);return xf(g,(x,y,z,nx,ny,nz2)=>{const yc=clamp(y,y0,y1),t=s0+k*(yc-y0),kk=(y>y0&&y<y1)?k:0;return[x*t,y,z*t,...V3.norm([nx/t,ny-x*kk/t*nx-z*kk/t*nz2,nz2/t])]})}
+const BA=31,BB=24,R=40,Y0=23.2,BTZ=12.8;
+const bendP=(x,y,z)=>{const f=x/R,r=R+y;return[r*Math.sin(f),r*Math.cos(f)-R+Y0,z]};
+const bendN=(x,nx,ny,nz2)=>{const f=x/R,c=Math.cos(f),s=Math.sin(f);return[nx*c+ny*s,-nx*s+ny*c,nz2]};
+const mod=g=>xf(g,(x,y,z,a,b,c)=>[...bendP(x,y,z),...bendN(x,a,b,c)]);
+function strap(){const a=BA,b=BB,W=11.5,Tk=.75,uS=Math.PI-Math.acos(13.6/a),uE=2*Math.PI+Math.acos(13.6/a);
+ const pos=(t,th)=>{const u=uS+(uE-uS)*t,cu=Math.cos(u),su=Math.sin(u),l=Math.hypot(b*cu,a*su),nx=b*cu/l,ny=a*su/l,q=Tk*sp(Math.cos(th),.22);return[a*cu+nx*q,b*su+ny*q,W*sp(Math.sin(th),.22)]};
+ const nu=360,nv=36,g=G(),e=1e-4;
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const t=i/nu,th=j/nv*2*Math.PI,p=pos(t,th);let n=V3.norm(V3.cross(V3.sub(pos(t+e,th),pos(t-e,th)),V3.sub(pos(t,th+e),pos(t,th-e))));const u=uS+(uE-uS)*t;if(V3.dot(n,[p[0]-a*Math.cos(u),p[1]-b*Math.sin(u),p[2]])<0)n=[-n[0],-n[1],-n[2]];g.p.push(p[0],p[1],p[2]);g.n.push(n[0],n[1],n[2])}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const A=j*(nu+1)+i,C=A+nu+1;g.i.push(A,C,A+1,A+1,C,C+1)}
+ for(const t of[0,1]){const u=uS+(uE-uS)*t,tg=V3.norm([-a*Math.sin(u),b*Math.cos(u),0]),n=t?tg:[-tg[0],-tg[1],-tg[2]],base=g.p.length/3;g.p.push(a*Math.cos(u),b*Math.sin(u),0);g.n.push(...n);for(let j=0;j<=nv;j++){g.p.push(...pos(t,j/nv*2*Math.PI));g.n.push(...n)}for(let j=0;j<nv;j++)g.i.push(base,base+1+j,base+2+j)}
+ return g}
+const MAT={body:{c:'#24282c',r:.6,m:0},base:{c:'#30353a',r:.45,m:0},btn:{c:'#c0312d',r:.42,m:0},bar:{c:'#dfe6ea',r:.3,m:0,k:1},glass:{c:'#06080a',r:.07,m:0},led:{c:'#101010',r:.3,m:0},pcb:{c:'#0d2f52',r:.55,m:0},chip:{c:'#121517',r:.42,m:0},gold:{c:'#d8a948',r:.25,m:1},bat:{c:'#c3c8cc',r:.36,m:.8},steel:{c:'#aeb5ba',r:.34,m:1},tab:{c:'#2a2f33',r:.5,m:0},strap:{c:'#0a4f8f',r:.82,m:0,k:2}};
+const PARTS=[],byId={};
+function add(id,g,mat,ex,grp){const p={id,g,mat:Object.assign({},MAT[mat]),ex,grp:grp||'mod',M:null};p.mat.lc=lin(p.mat.c);PARTS.push(p);byId[id]=p}
+const sq=(x,z,s=.6)=>mv(box(s,.08,s,.2,.2,12,8),x,-.72,z);
+const chip=(x,y,z,a,b,c)=>mv(box(a,b,c,.1,.1,16,10),x,y,z);
+const pad=z=>mv(xf(lathe([[0,.28],[.75,.28,1],[.95,.1],[.95,-.3]],20),(a,b,c,d,e,f)=>[b,a,c,e,d,f]),13.55,1.5,z);
+add('band',strap(),'strap',[0,-18,0],'band');
+add('clasp',mv(box(5.5,1,12.4,.25,.3,40,24),0,-24.55,0),'steel',[0,-18,0],'band');
+add('claspB',merge(mv(box(1.8,.7,.6,.5,.5,16,10),0,-24.55,12.9),mv(box(1.8,.7,.6,.5,.5,16,10),0,-24.55,-12.9)),'tab',[0,-18,0],'band');
+add('win',mod(xf(lathe([[0,.8],[3.8,.72],[5.6,.46],[6.2,.12,1],[6.3,-.3]],56),(a,b,c,d,e,f)=>[a,-b,c,d,-e,f])),'glass',[0,-14,0]);
+add('ledG',mod(merge(sq(-2.4,0),sq(2.4,0))),'led',[0,-14,0]);
+add('ledR',mod(sq(0,2.4)),'led',[0,-14,0]);
+add('pd',mod(merge(sq(0,-2.4,.9),sq(1.8,1.8,.45),sq(-1.8,1.8,.45))),'chip',[0,-14,0]);
+add('base',mod(mv(box(13.6,1.5,9.6,.34,.45,64,32),0,1.5,0)),'base',[0,-6,0]);
+add('pogo',mod(merge(pad(-2.8),pad(2.8))),'gold',[0,-6,0]);
+add('pcb',mod(mv(box(14.5,.4,10,.1,.2,40,24),0,3.3,0)),'pcb',[0,6,0]);
+add('chips',mod(merge(chip(0,3.8,0,3,.35,3),chip(6.5,3.75,-3.5,1.6,.3,1.6),chip(-6,3.75,-4.5,1.8,.3,1.8),chip(8.5,3.7,4,2.2,.25,1.2))),'chip',[0,6,0]);
+add('motor',mod(mv(lathe([[0,1.3],[3,1.3,1],[3.2,1.1],[3.2,0]],32),-10.5,3.7,3.5)),'steel',[0,6,0]);
+add('bat',mod(mv(box(10.5,1.2,8.5,.16,.22),3,5.6,0)),'bat',[0,12,0]);
+add('body',mod(taper(mv(box(19,3,13,.28,.42,96,48),0,5,0),2,8,.93)),'body',[0,22,0]);
+add('btnP',mod(mv(box(7,1.15,.55,.32,.22,40,16),0,5,BTZ)),'btn',[0,22,4.5]);
+add('btnN',mod(mv(box(7,1.15,.55,.32,.22,40,16),0,5,-BTZ)),'btn',[0,22,-4.5]);
+add('bar',mod(mv(box(7.5,.22,.7,.5,.3,48,12),0,7.95,6.2)),'bar',[0,27,0]);
+const LABS=[
+ {part:'bar',p:bendP(4,8.4,6.2),t:'Barra de luz',s:'verde, azul, âmbar, vermelho',a:12.4,b:18,side:1,y:300},
+ {part:'btnP',p:bendP(0,5,BTZ+.7),t:'Botões de borda',s:'toque: Estou bem; segurar 3 s: SOS',a:12.8,b:18,side:1,y:470},
+ {part:'bat',p:bendP(-7,6.8,2),t:'Bateria',s:'meta de 5 a 7 dias',a:13.2,b:18,side:-1,y:400},
+ {part:'pcb',p:bendP(10,3.8,-6),t:'Conexão própria',s:'4G ou base em casa',a:13.6,b:18,side:-1,y:580},
+ {part:'win',p:bendP(0,-.7,0),t:'Sensor óptico',s:'batimento e oxigenação',a:24.4,b:29.4,side:1,y:380},
+ {part:'ledR',p:bendP(-9,0,-6),t:'Contato com a pele',s:'a central sabe se foi retirada',a:24.9,b:29.4,side:1,y:620},
+ {part:'pogo',p:bendP(13.9,1.5,0),t:'Contatos de carga selados',s:'sem porta aberta para a água',a:25.4,b:29.4,side:-1,y:520}];
+const labWrap=$('#labs');LABS.forEach(l=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`${l.t}<small>${l.s}</small>`;labWrap.appendChild(d);l.el=d});
+let draw3D=()=>{};
+{const cv=$('#gl');let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true})}catch(e){gl=null}
+ if(gl){
+ const VS=`attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP,uM;uniform mat3 uNM;varying vec3 vN,vW,vO,vT,vZ;void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=uNM*aN;vO=aP;float th=atan(aP.y/24.,aP.x/31.);vT=uNM*vec3(-31.*sin(th),24.*cos(th),0.);vZ=uNM*vec3(0.,0.,1.);gl_Position=uVP*w;}`;
+ const FS=`precision highp float;varying vec3 vN,vW,vO,vT,vZ;uniform vec3 uCam,uCol,uEmi,uRingCol;uniform float uRo,uMe,uA,uKind;uniform vec4 uRing;
+ vec3 env(vec3 r,float ro){float y=r.y;vec3 c=mix(vec3(.05,.07,.12),mix(vec3(.35,.45,.62),vec3(1.05,1.1,1.2),smoothstep(.1,.9,y)),smoothstep(-.25,.08,y));float s=mix(90.,6.,ro);
+ c+=vec3(3.2)*pow(max(dot(r,normalize(vec3(-.55,.62,.55))),0.),s)*(1.-.6*ro);c+=vec3(1.3,1.6,2.)*pow(max(dot(r,normalize(vec3(.85,.25,-.35))),0.),s*.8)*(1.-.6*ro);return c;}
+ void main(){vec3 n=normalize(vN),v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 base=uCol;
+ if(uKind>1.5){float th=atan(vO.y/24.,vO.x/31.),s=th*27.5,z=vO.z,A=2.4,sa=sin(A*s),ca=cos(A*s),sz=sin(A*z),cz=cos(A*z),h=sa*sz,rw=sin(s*9.)*.5+.5;float fd=smoothstep(.08,.45,abs(dot(n,v)));n=normalize(n-.2*fd*(A*ca*sz*normalize(vT)+A*sa*cz*normalize(vZ)));base*=mix(.86,.78+.14*(h*.5+.5)+.08*rw,fd);}
+ vec3 l=normalize(vec3(-.45,.8,.55)),h=normalize(l+v);float nl=max(dot(n,l),0.),nv=max(dot(n,v),.001),nh=max(dot(n,h),0.),ro=max(uRo,.06),a2=pow(ro,4.),dd=nh*nh*(a2-1.)+1.,D=a2/(3.14159*dd*dd);
+ vec3 f0=mix(vec3(.04),base,uMe),F=f0+(1.-f0)*pow(1.-nv,5.),dif=base*(1.-uMe);float hemi=.5+.5*n.y;
+ vec3 col=dif*(mix(vec3(.12,.15,.22),vec3(.6,.64,.72),hemi)+nl*vec3(1.25,1.2,1.12));col+=D*F*nl*.4;col+=env(reflect(-v,n),ro)*F*(1.-.5*ro)*.9;col+=dif*max(dot(n,normalize(vec3(.7,-.2,.6))),0.)*vec3(.25,.32,.45);
+ vec3 e=uEmi;if(uKind>.5&&uKind<1.5){e+=uRingCol*uRing.w;}
+ col+=e;col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);col=pow(clamp(col,0.,1.),vec3(1./2.2));gl_FragColor=vec4(col*uA,uA);}`;
+ const GVS=`attribute vec2 aC;uniform mat4 uVP,uM;uniform vec3 uPos,uR,uU;uniform float uS,uBill;varying vec2 vC;void main(){vC=aC;vec3 w=uBill>.5?uPos+(uR*aC.x+uU*aC.y)*uS:(uM*vec4(aC.x*uS,0.,aC.y*uS,1.)).xyz;gl_Position=uVP*vec4(w,1.);}`;
+ const GFS=`precision mediump float;varying vec2 vC;uniform vec3 uCol;uniform float uA;void main(){float r=length(vC);float g=exp(-r*r*5.)*(1.-smoothstep(.85,1.,r));float a=g*uA;gl_FragColor=vec4(uCol*a,a*.75);}`;
+ const prog=(vs,fs,attr)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}
+  gl.bindAttribLocation(p,0,attr);if(vs.includes('aN'))gl.bindAttribLocation(p,1,'aN');gl.linkProgram(p);const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
+ const PM=prog(VS,FS,'aP'),PG=prog(GVS,GFS,'aC');
+ for(const p of PARTS){const g=p.g,n=g.p.length/3,d=new Float32Array(n*6);for(let k=0;k<n;k++){d[k*6]=g.p[k*3];d[k*6+1]=g.p[k*3+1];d[k*6+2]=g.p[k*3+2];d[k*6+3]=g.n[k*3];d[k*6+4]=g.n[k*3+1];d[k*6+5]=g.n[k*3+2]}
+  p.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p.vb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);p.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.i),gl.STATIC_DRAW);p.cnt=g.i.length}
+ const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+ const C={grn:lin('#2bd98f'),ledG:lin('#2bff8a'),ledR:lin('#ff3030'),blk:[0,0,0]};
+ const nm3=M=>new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);
+ let q=1;window.__glResize=()=>{q=Math.min(2,Math.max(1,SCALE*(window.devicePixelRatio||1)));const W=Math.round(1920*q),H=Math.round(1080*q);if(cv.width!==W){cv.width=W;cv.height=H}};window.__glResize();
+ const lsvg=$('#labSvg');
+ draw3D=T=>{const t=T-168;gl.viewport(0,0,cv.width,cv.height);
+  const ex=eio(tw(t,9,12.4))*(1-eio(tw(t,18.2,20.8))),flip=eio(tw(t,20.6,23.6)),boff=eio(tw(t,19.8,21.6));
+  const dist=mix(mix(232,330,ex),118,flip),pitch=mix(mix(.5,.42,ex),.98,flip),yaw=-1.9+t*.36-flip*.9;
+  const Pm=m4.persp(30*Math.PI/180,1920/1080,10,2000);Pm[9]=.03;
+  const eye=[0,Math.sin(pitch)*dist,Math.cos(pitch)*dist],Vw=m4.look(eye,[0,0,0],[0,1,0]),VP=m4.mul(Pm,Vw);
+  const cy=mix(mix(-4,10,ex),27,boff),bob=Math.sin(t*1.3)*1.1*(1-boff);
+  let Dev=m4.T(0,bob,0);Dev=m4.mul(Dev,m4.RY(yaw));Dev=m4.mul(Dev,m4.RZ(flip*Math.PI));Dev=m4.mul(Dev,m4.T(0,-cy,0));
+  for(const p of PARTS){let oy=p.ex[1]*ex;if(p.grp==='band')oy-=30*boff;p.M=m4.mul(Dev,m4.T(p.ex[0]*ex,oy,p.ex[2]*ex))}
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(PG.p);gl.uniformMatrix4fv(PG.u.uVP,false,VP);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(1);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  const g1=o=>{gl.uniform1f(PG.u.uBill,o.bill?1:0);if(o.M)gl.uniformMatrix4fv(PG.u.uM,false,o.M);if(o.pos)gl.uniform3fv(PG.u.uPos,o.pos);gl.uniform1f(PG.u.uS,o.s);gl.uniform3fv(PG.u.uCol,o.c);gl.uniform1f(PG.u.uA,o.a);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+  gl.uniform3fv(PG.u.uR,[Vw[0],Vw[4],Vw[8]]);gl.uniform3fv(PG.u.uU,[Vw[1],Vw[5],Vw[9]]);
+  const shA=.55*(1-ex)*(1-boff);if(shA>.01){let M=m4.mul(m4.T(0,-26.5,0),m4.RY(yaw));M=m4.mul(M,new Float32Array([38,0,0,0,0,1,0,0,0,0,17,0,0,0,0,1]));g1({M,s:1,c:C.blk,a:shA})}
+  gl.disable(gl.BLEND);gl.depthMask(true);
+  gl.useProgram(PM.p);gl.enableVertexAttribArray(1);gl.uniformMatrix4fv(PM.u.uVP,false,VP);gl.uniform3fv(PM.u.uCam,eye);
+  const br=.45+1.1*Math.exp(-((t*1.2)%1)*6);gl.uniform4fv(PM.u.uRing,[0,0,0,br]);gl.uniform3fv(PM.u.uRingCol,C.grn);
+  const bandA=1-boff;
+  const dp=(p,a)=>{gl.uniformMatrix4fv(PM.u.uM,false,p.M);gl.uniformMatrix3fv(PM.u.uNM,false,nm3(p.M));gl.uniform3fv(PM.u.uCol,p.mat.lc);gl.uniform1f(PM.u.uRo,p.mat.r);gl.uniform1f(PM.u.uMe,p.mat.m);gl.uniform1f(PM.u.uA,a);gl.uniform1f(PM.u.uKind,p.mat.k||0);
+   let e=[0,0,0];if(p.id==='ledG')e=C.ledG.map(c=>c*(1.6+.8*Math.sin(t*28)));else if(p.id==='ledR')e=C.ledR.map(c=>c*(1.2+.8*Math.sin(t*28+3)));gl.uniform3fv(PM.u.uEmi,e);
+   gl.bindBuffer(gl.ARRAY_BUFFER,p.vb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);gl.drawElements(gl.TRIANGLES,p.cnt,gl.UNSIGNED_SHORT,0)};
+  for(const p of PARTS){if(p.grp==='band'&&bandA<.99)continue;dp(p,1)}
+  if(bandA<.99&&bandA>.02){gl.enable(gl.BLEND);for(const p of PARTS)if(p.grp==='band')dp(p,bandA)}
+  gl.useProgram(PG.p);gl.disableVertexAttribArray(1);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.depthMask(false);
+  const lvl=Math.min(br,3)*.16;for(let x=-6.4;x<=6.41;x+=1.6){g1({bill:1,pos:m4.xp(byId.bar.M,bendP(x,8.4,6.2)),s:3.6,c:C.grn.map(c=>c*lvl),a:1})}
+  if(flip>.3){const off=V3.norm(eye);for(const[id,col,x,z]of[['ledG',C.ledG,-2.4,0],['ledG',C.ledG,2.4,0],['ledR',C.ledR,0,2.4]]){const qq=m4.xp(byId[id].M,[x,Y0-1,z]);g1({bill:1,pos:[qq[0]+off[0]*1.5,qq[1]+off[1]*1.5,qq[2]+off[2]*1.5],s:6,c:col.map(c=>c*(.8+.4*Math.sin(t*28))),a:flip})}}
+  gl.depthMask(true);gl.disable(gl.BLEND);
+  // rótulos
+  const pj=p=>{const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return[(x/w*.5+.5)*1920,(1-(y/w*.5+.5))*1080]};
+  let svg='';for(const l of LABS){const o=eo(tw(t,l.a,l.a+.6))*(1-tw(t,l.b,l.b+.5));if(o<=0){l.el.style.opacity=0;continue}const s=pj(m4.xp(byId[l.part].M,l.p)),right=l.side>0,lx=right?1300:620,ly=l.y;
+   l.el.style.opacity=o.toFixed(3);l.el.style.transform=`translate(${(right?lx+14:lx-14-l.el.offsetWidth).toFixed(1)}px,${(ly-17).toFixed(1)}px)`;l.el.style.textAlign=right?'left':'right';
+   svg+=`<g opacity="${o.toFixed(3)}"><line x1="${s[0].toFixed(1)}" y1="${s[1].toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="6"/></g>`}
+  lsvg.innerHTML=svg};
+ }}
+
+/* ---------- quadro: tudo em função do tempo ---------- */
+const UPD={sAb:updAb,sPr:updPr,sCa:updCa,sEs:updEs,sSo:updSo,sPt:T=>draw3D(T),sSi:updSi,sIm:updIm,sFm:updFm};
+function frame(T){T=clamp(T,0,DUR);for(const sc of SC){const vis=T>=sc.s-.6&&T<=sc.e+.6;if(!vis){if(sc.on){sc.el.style.visibility='hidden';sc.on=false}continue}
+  if(!sc.on){sc.el.style.visibility='visible';sc.on=true}
+  const op=(sc.s===0?1:eio(tw(T,sc.s-.6,sc.s+.3)))*(sc.e===DUR?1:1-eio(tw(T,sc.e-.3,sc.e+.6)));sc.el.style.opacity=op.toFixed(3);
+  for(const a of sc.an)anim(a,T);if(UPD[sc.id])UPD[sc.id](T)}}
+
+/* ---------- trilha sonora: sintetizada aqui, sem arquivos ---------- */
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function score(){const E=[],ev=(t,d,f)=>E.push({t,d,f});
+ const pad=(t,d,ns,v,cut=1400)=>ev(t,d+3.5,(A,w)=>A.pad(w,d,ns,v,cut)),hp=(t,m,v=.16,pan=0)=>ev(t,3.5,(A,w)=>A.hp(w,m,v,pan)),bell=(t,m,v=.06)=>ev(t,2.5,(A,w)=>A.bell(w,m,v)),
+  heart=(t,v=.9)=>ev(t,.6,(A,w)=>A.heart(w,v)),sub=(t,d,m,v=.16)=>ev(t,d+1.6,(A,w)=>A.sub(w,d,m,v)),lead=(t,d,m,v=.06)=>ev(t,d+1,(A,w)=>A.lead(w,d,m,v)),
+  whoosh=(t,d,up,v=.05)=>ev(t,d,(A,w)=>A.whoosh(w,d,up,v)),swell=(t,d,v=.05)=>ev(t,d+.5,(A,w)=>A.swell(w,d,v)),buzz=t=>ev(t,.6,(A,w)=>A.buzz(w)),pop=t=>ev(t,.3,(A,w)=>A.pop(w)),tick=(t,v)=>ev(t,.1,(A,w)=>A.tick(w,v));
+ const CH={Dm9:[38,45,53,57,64],Bb7:[34,46,50,57,65],F9:[41,48,57,60,67],Cs:[36,43,50,55,62],Gm9:[31,43,50,53,57],Asus:[33,45,50,52,57],A:[33,45,49,52,57],Ce:[40,48,55,60,67],Dm7:[38,45,53,60,65],Bb9:[34,46,53,57,60],F:[41,48,53,57,65],C:[36,43,52,55,64]};
+ const phr=(t0,notes,v=.16)=>notes.forEach(([dt,m],i)=>hp(t0+dt,m,v*(i===0?1.1:1),((i%3)-1)*.3));
+ // abertura
+ pad(0,16,CH.Dm9,.07,900);sub(.5,15,38,.12);BEAT_A.forEach(b=>heart(b,.85));phr(5.5,[[0,57],[1,62],[2.5,65],[4,64],[5.5,60],[7,57]],.13);
+ // problema
+ pad(16,8,CH.Dm9,.07,1000);pad(24,9,CH.Bb7,.065,1100);BEAT_P.forEach(b=>heart(b,b>27?1:.8));phr(17,[[0,62],[.75,65],[1.5,64],[3,62],[4.5,60],[5.25,58],[6,57]],.12);
+ ev(33.2,4,(A,w)=>A.hp(w,81,.05,.2));
+ pad(34.5,8,CH.F9,.075,1500);pad(42.5,8,CH.Cs,.07,1500);pad(50.5,6,CH.Dm9,.07,1400);pad(56.5,6,CH.Bb7,.07,1300);
+ sub(34.5,8,41);sub(42.5,8,36);sub(50.5,6,38);sub(56.5,6,34);
+ phr(35,[[0,65],[1,69],[2,72],[4,67],[5,65],[6,64]]);phr(43,[[0,64],[1,67],[2,69],[4,67],[5,64],[6,62]]);phr(50.6,[[0,62],[1,65],[2,69],[3.6,65],[4.6,64]]);phr(56.6,[[0,58],[1,62],[2,65],[3.6,64],[4.6,62]]);
+ // causa
+ pad(62,8,CH.Gm9,.07,1100);pad(70,8,CH.Dm9,.07,1100);pad(78,8,CH.Bb7,.07,1200);pad(86,4,CH.Asus,.07,1300);pad(90,4,CH.A,.075,1500);
+ sub(62,8,31);sub(70,8,38);sub(78,8,34);sub(86,8,33);
+ phr(62.5,[[0,58],[2,62],[4,60],[6,57]],.13);phr(70.5,[[0,57],[2,62],[4,65],[6,64]],.13);phr(86.2,[[0,61],[1.5,64],[3,69],[5,67]],.13);
+ for(let t=75.4;t<82.4;t+=.5)tick(t,.03);
+ // estudo
+ pad(94,18,[38,45,50,57,64],.06,900);sub(94,18,38,.12);R47.forEach((k,i)=>{if(i%2===0)bell(LIT[k],[69,72,74,76,79,81][i%6],.035)});[0,.12,.24,.36].forEach((d,i)=>bell(107.4+d,[81,84,86,88][i],.03));
+ pad(112,6,CH.Bb9,.07,1300);pad(118,6,CH.Cs,.075,1700);sub(112,6,34);sub(118,6,36);for(let i=0;i<8;i++)hp(120+i*.45,[57,60,62,64,65,67,69,72][i],.1+i*.012,((i%3)-1)*.4);swell(121,3,.05);
+ // frase
+ pad(124,7,CH.F9,.09,2200);sub(124,7,29,.18);pad(131,5,CH.Ce,.08,1800);sub(131,5,40,.14);
+ [[124.3,69,1.3],[125.6,72,1],[126.6,77,2.4],[129.2,76,1.2],[130.4,74,1],[131.4,72,2.2],[133.8,69,2]].forEach(([t,m,d])=>lead(t,d,m,.05));
+ hp(124,53,.14);hp(124,60,.1,.3);
+ // solução com ijexá suave
+ const prog1=[[136,CH.F,41],[141,CH.Ce,40],[146,CH.Dm7,38],[151,CH.Bb9,34],[156,CH.F,41],[161,CH.C,36],[166,CH.Dm7,38]];
+ prog1.forEach(([t,c,b],i)=>{const d=i===prog1.length-1?2:5;pad(t,d,c,.06,1700);sub(t,d,b,.13);const ns=c.filter(n=>n>=50).map(n=>n+12).concat(c.filter(n=>n>=55).map(n=>n+24)).sort((a,b)=>a-b);[0,2,1,3,2,4,3,1,0,2,1,3,4,3,2,1].forEach((ix,j)=>{if(t+j*.3125<t+d)hp(t+j*.3125,ns[ix%ns.length],(j%4===0?.12:.08),((j%5)-2)*.2)})});
+ groove(E,140,168,{rum:.8,rumpi:.6,le:.6,ago:.5,sh:.6});
+ // protótipo 3D
+ pad(168,10,[34,46,53,57,64,69],.06,1800);pad(178,10,[33,45,53,57,64,67],.06,2000);pad(188,5,[31,43,50,53,57,62],.06,1800);pad(193,5,[41,48,57,60,64,67],.06,2200);
+ sub(168,10,34,.1);sub(178,10,33,.1);sub(188,5,31,.1);sub(193,5,41,.1);
+ const shim=[[168,[69,72,74,76,77,81]],[178,[69,72,74,76,79,81]],[188,[67,70,74,77,79,82]],[193,[69,72,76,79,81,84]]];
+ shim.forEach(([t0,ns],si)=>{const d=si<2?10:5;for(let j=0;j*.3125<d;j++){const m=ns[[0,2,4,5,3,1][j%6]]+(j%12>=6?12:0);bell(t0+j*.3125,m,.022)}});
+ whoosh(177,2.6,1,.05);whoosh(188.2,2.4,0,.045);ev(191.6,3,(A,w)=>{[76,81,84,88].forEach((m,i)=>A.bell(w+i*.07,m,.03))});
+ // sistema
+ const prog2=[[198,CH.Dm9,38],[203,CH.Bb7,34],[208,CH.F9,41],[213,CH.Gm9,31],[218,CH.Asus,33],[223,CH.Dm9,38],[228,CH.Bb7,34],[233,CH.F9,41],[238,CH.Cs,36],[243,CH.F,41],[248,CH.Ce,40],[253,CH.Dm7,38],[258,CH.Bb9,34]];
+ prog2.forEach(([t,c,b],i)=>{const d=i===prog2.length-1?4:5;pad(t,d,c,.05,1400);sub(t,d,b,.11)});
+ groove(E,199.5,243,{rum:.55,le:.4,sh:.5});groove(E,243,262,{rum:.7,rumpi:.5,le:.5,ago:.4,sh:.55});
+ ev(209,1.5,(A,w)=>{A.bell(w,76,.05);A.bell(w+.18,72,.05)});buzz(212.2);ev(218,2,(A,w)=>A.sub(w,1.5,26,.2));ev(219.4,2,(A,w)=>{[72,76,79].forEach((m,i)=>A.bell(w+i*.12,m,.045))});pop(224.4);pop(226.6);
+ ev(234,1.5,(A,w)=>{A.bell(w,76,.05);A.bell(w+.18,72,.05)});buzz(236.2);ev(241.2,2.5,(A,w)=>{[72,76,79,84].forEach((m,i)=>A.bell(w+i*.09,m,.05));A.pad(w,2,[48,55,60,64,67],.05,2400)});
+ [[246,65],[247.6,69],[249.2,72],[250.8,76]].forEach(([t,m])=>hp(t,m,.12));
+ // impacto
+ swell(259.5,2.5,.06);const prog3=[[262,CH.F,41],[267,CH.C,36],[272,CH.Dm7,38],[277,CH.Bb9,34],[282,CH.F,41]];
+ prog3.forEach(([t,c,b],i)=>{const d=i===4?2:5;pad(t,d,c,.075,2400);sub(t,d,b,.15);const ns=c.filter(n=>n>=50).map(n=>n+12).sort((a,b)=>a-b);for(let j=0;j<16&&j*.3125<d;j++)hp(t+j*.3125,ns[[0,2,1,3][j%4]%ns.length],.07,((j%3)-1)*.3)});
+ groove(E,262,283.4,{rum:1,rumpi:.8,le:.7,ago:.7,sh:.7});
+ [[262,[[0,69,.9],[1,72,.6],[1.6,74,.6],[2.2,72,1.6],[4,69,.9]]],[267,[[0,67,.9],[1,72,.6],[1.6,76,1.8],[3.5,74,1.4]]],[272,[[0,74,.9],[1,77,.6],[1.6,76,.6],[2.2,74,1.6],[4,72,.9]]],[277,[[0,70,.9],[1,74,.6],[1.6,77,2.6]]],[282,[[0,72,2]]]].forEach(([t0,ns])=>ns.forEach(([dt,m,d])=>lead(t0+dt,d,m,.055)));
+ // fechamento: quase silêncio
+ pad(285,13,[26,38,45,53,57],.05,700);sub(285,13,26,.12);hp(288.6,50,.12);hp(291.4,57,.1);hp(293.6,65,.09);hp(294.4,64,.08);heart(294.6,.7);heart(296.3,.6);heart(298,.55);
+ return E.sort((a,b)=>a.t-b.t)}
+function groove(E,t0,t1,o){const st=.15625;for(let b=t0;b<t1-.01;b+=2.5)for(let s=0;s<16;s++){const t=b+s*st;if(t>=t1)break;
+ if(o.rum&&(s===0||s===10))E.push({t,d:.6,f:(A,w)=>A.drum(w,84,54,.45,.24*o.rum,-.1)});if(o.rum&&s===11)E.push({t,d:.4,f:(A,w)=>A.drum(w,80,60,.2,.1*o.rum,-.1)});
+ if(o.rumpi&&(s===4||s===12))E.push({t,d:.4,f:(A,w)=>A.drum(w,128,96,.28,.14*o.rumpi,.15)});
+ if(o.le&&s%4===2)E.push({t,d:.3,f:(A,w)=>A.drum(w,215,185,.16,.07*o.le,.3)});
+ if(o.ago&&[0,2,4,5,6,8,10,12,13,14].includes(s)){const hi=[0,4,5,8,12,13].includes(s);E.push({t,d:.5,f:(A,w)=>A.agogo(w,hi?1046:784,.04*o.ago)})}
+ if(o.sh)E.push({t,d:.12,f:(A,w)=>A.shaker(w,(s%2?.026:.014)*o.sh)})}}
+const SCORE=score();
+function engine(ctx){const r=rng(99),nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);{const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=r()*2-1}
+ const ir=ctx.createBuffer(2,Math.round(ctx.sampleRate*4.6),ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c),rr=rng(5+c);for(let i=0;i<d.length;i++)d[i]=(rr()*2-1)*Math.pow(1-i/d.length,2.6)}
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=14;comp.ratio.value=3;comp.attack.value=.012;comp.release.value=.3;
+ const master=ctx.createGain();master.gain.value=1.45;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;comp.connect(master);master.connect(lim);lim.connect(ctx.destination);
+ const dry=ctx.createGain();dry.connect(comp);const rv=ctx.createConvolver();rv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.6;rv.connect(wet);wet.connect(comp);
+ const dl=ctx.createDelay(2);dl.delayTime.value=.46875;const fb=ctx.createGain();fb.gain.value=.3;const dlf=ctx.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=2600;dl.connect(dlf);dlf.connect(fb);fb.connect(dl);const dlo=ctx.createGain();dlo.gain.value=.5;dlf.connect(dlo);dlo.connect(dry);dlo.connect(rv);
+ const out=(n,o)=>{const p=ctx.createStereoPanner();p.pan.value=o.pan||0;n.connect(p);const a=ctx.createGain();a.gain.value=o.dry??.8;p.connect(a);a.connect(dry);const b=ctx.createGain();b.gain.value=o.rev??.3;p.connect(b);b.connect(rv);if(o.del){const c=ctx.createGain();c.gain.value=o.del;p.connect(c);c.connect(dl)}};
+ const osc=(type,f,w,end)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(w);o.stop(end);return o};
+ const noise=(w,d)=>{const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;s.start(w,(w*7.3)%1.5);s.stop(w+d);return s};
+ const A={
+  pad(w,d,ns,v,cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=.4;f.frequency.setValueAtTime(cut*.45,w);f.frequency.linearRampToValueAtTime(cut,w+Math.max(.5,d*.6));const g=ctx.createGain(),at=Math.min(3,d*.35),pk=v/Math.sqrt(ns.length);g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(pk,w+at);g.gain.setValueAtTime(pk,w+d);g.gain.linearRampToValueAtTime(0,w+d+3);
+   for(const n of ns){for(const det of[-6,7]){const o=osc('sawtooth',mtof(n),w,w+d+3.1);o.detune.value=det;o.connect(f)}if(n>=40){const t=osc('triangle',mtof(n),w,w+d+3.1),tg=ctx.createGain();tg.gain.value=.35;t.connect(tg);tg.connect(f)}}f.connect(g);out(g,{dry:.55,rev:.75})},
+  hp(w,m,v,pan){const f=mtof(m),g=ctx.createGain();g.gain.value=1;const parts=[[1,v,3.4],[2,v*.28,1.6],[2.98,v*.08,.45]];for(const[h,a,dec]of parts){const o=osc('sine',f*h,w,w+dec+.1);if(h===1){o.frequency.setValueAtTime(f*1.006,w);o.frequency.exponentialRampToValueAtTime(f,w+.06)}const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(a,w+.005);e.gain.exponentialRampToValueAtTime(.0004,w+dec);o.connect(e);e.connect(g)}
+   const n=noise(w,.04),hf=ctx.createBiquadFilter();hf.type='highpass';hf.frequency.value=2500;const ne=ctx.createGain();ne.gain.setValueAtTime(v*.08,w);ne.gain.exponentialRampToValueAtTime(.0002,w+.035);n.connect(hf);hf.connect(ne);ne.connect(g);out(g,{dry:.75,rev:.45,del:.16,pan})},
+  bell(w,m,v){const f=mtof(m),c=osc('sine',f,w,w+2.6),mo=osc('sine',f*3.5,w,w+2.6),mg=ctx.createGain();mg.gain.setValueAtTime(f*1.6,w);mg.gain.exponentialRampToValueAtTime(f*.02,w+1.4);mo.connect(mg);mg.connect(c.frequency);const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.004);e.gain.exponentialRampToValueAtTime(.0003,w+2.4);c.connect(e);out(e,{dry:.6,rev:.6,del:.25,pan:Math.sin(m)*.4})},
+  heart(w,v){for(const[dt,f0,f1,a]of[[0,62,36,1],[.27,72,44,.65]]){const e=ctx.createGain();e.gain.setValueAtTime(0,w+dt);e.gain.linearRampToValueAtTime(v*a*.8,w+dt+.006);e.gain.exponentialRampToValueAtTime(.0005,w+dt+.24);
+   for(const[h,ha]of[[1,1],[2.4,.32]]){const o=osc('sine',f0*h,w+dt,w+dt+.3);o.frequency.setValueAtTime(f0*h,w+dt);o.frequency.exponentialRampToValueAtTime(f1*h,w+dt+.14);const g=ctx.createGain();g.gain.value=ha;o.connect(g);g.connect(e)}
+   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=340;e.connect(lp);out(lp,{dry:1,rev:.1})}},
+  sub(w,d,m,v){v*=.55;const o=osc('sine',mtof(m),w,w+d+1.6),e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.8);e.gain.setValueAtTime(v,w+d);e.gain.linearRampToValueAtTime(0,w+d+1.5);o.connect(e);out(e,{dry:.9,rev:.08})},
+  lead(w,d,m,v){const f=mtof(m),o=osc('sine',f,w,w+d+.9),o2=osc('triangle',f*2,w,w+d+.9),g2=ctx.createGain();g2.gain.value=.12;o2.connect(g2);const lf=osc('sine',5.2,w,w+d+.9),lg=ctx.createGain();lg.gain.setValueAtTime(0,w);lg.gain.linearRampToValueAtTime(7,w+Math.min(.6,d));lf.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);
+   const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.14);e.gain.setValueAtTime(v,w+d);e.gain.exponentialRampToValueAtTime(.0004,w+d+.8);o.connect(e);g2.connect(e);out(e,{dry:.6,rev:.65,del:.18,pan:.05})},
+  drum(w,f0,f1,dec,v,pan){const o=osc('sine',f0,w,w+dec+.05);o.frequency.setValueAtTime(f0,w);o.frequency.exponentialRampToValueAtTime(f1,w+dec*.5);const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.004);e.gain.exponentialRampToValueAtTime(.0004,w+dec);o.connect(e);
+   const n=noise(w,.05),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f0*5;bp.Q.value=1.4;const ne=ctx.createGain();ne.gain.setValueAtTime(v*.35,w);ne.gain.exponentialRampToValueAtTime(.0003,w+.045);n.connect(bp);bp.connect(ne);ne.connect(e);out(e,{dry:.85,rev:.22,pan})},
+  agogo(w,f,v){const g=ctx.createGain();for(const[h,a,dec]of[[1,1,.32],[2.41,.45,.18],[3.86,.22,.1]]){const o=osc('sine',f*h,w,w+dec+.05),e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v*a,w+.003);e.gain.exponentialRampToValueAtTime(.0003,w+dec);o.connect(e);e.connect(g)}out(g,{dry:.6,rev:.35,pan:.3})},
+  shaker(w,v){const n=noise(w,.09),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=7200;bp.Q.value=.9;const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+.012);e.gain.exponentialRampToValueAtTime(.0003,w+.08);n.connect(bp);bp.connect(e);out(e,{dry:.7,rev:.2,pan:-.3})},
+  whoosh(w,d,up,v){const n=noise(w,d),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.1;bp.frequency.setValueAtTime(up?300:3500,w);bp.frequency.exponentialRampToValueAtTime(up?3500:300,w+d);const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+d*.6);e.gain.linearRampToValueAtTime(0,w+d);n.connect(bp);bp.connect(e);out(e,{dry:.5,rev:.7})},
+  swell(w,d,v){const n=noise(w,d+.4),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,w);lp.frequency.exponentialRampToValueAtTime(7000,w+d);const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(v,w+d);e.gain.linearRampToValueAtTime(0,w+d+.35);n.connect(lp);lp.connect(e);out(e,{dry:.5,rev:.6})},
+  buzz(w){const o=osc('sawtooth',150,w,w+.6),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const e=ctx.createGain();e.gain.setValueAtTime(0,w);for(let i=0;i<3;i++){const t=w+i*.19;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.06,t+.01);e.gain.setValueAtTime(.06,t+.11);e.gain.linearRampToValueAtTime(0,t+.12)}o.connect(lp);lp.connect(e);out(e,{dry:.9,rev:.1})},
+  pop(w){const o=osc('sine',700,w,w+.15);o.frequency.setValueAtTime(700,w);o.frequency.exponentialRampToValueAtTime(1250,w+.05);const e=ctx.createGain();e.gain.setValueAtTime(0,w);e.gain.linearRampToValueAtTime(.05,w+.005);e.gain.exponentialRampToValueAtTime(.0003,w+.12);o.connect(e);out(e,{dry:.7,rev:.25})},
+  tick(w,v){const n=noise(w,.02),hf=ctx.createBiquadFilter();hf.type='highpass';hf.frequency.value=3800;const e=ctx.createGain();e.gain.setValueAtTime(v,w);e.gain.exponentialRampToValueAtTime(.0002,w+.016);n.connect(hf);hf.connect(e);out(e,{dry:.8,rev:.15})}};
+ return{A,master}}
+function schedule(A,t0,from,to){for(const e of SCORE){if(e.t>=to)break;if(e.t<from)continue;e.f(A,t0+e.t)}}
+
+/* ---------- player ---------- */
+let ctx=null,eng=null,t0=0,playing=false,started=false,schedT=0,timer=null,ended=false;
+function startAudio(off){if(ctx){try{ctx.close()}catch(e){}}ctx=new (window.AudioContext||window.webkitAudioContext)();eng=engine(ctx);t0=ctx.currentTime+.12-off;schedT=off;
+ // notas sustentadas que começaram antes do ponto de partida
+ for(const e of SCORE){if(e.t<off&&e.t+e.d>off+.4&&e.d>3)e.f(eng.A,ctx.currentTime+.12-Math.min(.0,0))}
+ clearInterval(timer);timer=setInterval(()=>{if(!ctx||ctx.state!=='running')return;const now=ctx.currentTime-t0;if(schedT<now+1.6){schedule(eng.A,t0,schedT,now+1.6);schedT=now+1.6}},150)}
+const curT=()=>ctx?clamp(ctx.currentTime-t0,0,DUR):0;
+function loop(){if(!playing)return;const T=curT();frame(T);ui(T);if(T>=DUR){playing=false;ended=true;$('#bPlay').innerHTML='<i class="fa-solid fa-rotate-right"></i>';showBar();return}requestAnimationFrame(loop)}
+function play(off){started=true;ended=false;$('#start').hidden=true;startAudio(off);playing=true;$('#bPlay').innerHTML='<i class="fa-solid fa-pause"></i>';requestAnimationFrame(loop);hideSoon()}
+function toggle(){if(!started){play(+(Q.get('t')||0));return}if(ended){play(0);return}if(playing){ctx.suspend();playing=false;$('#bPlay').innerHTML='<i class="fa-solid fa-play"></i>';showBar()}else{ctx.resume();playing=true;$('#bPlay').innerHTML='<i class="fa-solid fa-pause"></i>';requestAnimationFrame(loop);hideSoon()}}
+function seek(T){T=clamp(T,0,DUR-.05);if(!started)return;play(T)}
+const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function ui(T){$('#prog i').style.width=(T/DUR*100).toFixed(2)+'%';$('#tm').textContent=`${fmtT(T)} / 5:00`}
+let hideT=null;const bar=$('#bar');function showBar(){bar.classList.add('on');document.body.style.cursor=''}function hideSoon(){showBar();clearTimeout(hideT);hideT=setTimeout(()=>{if(playing){bar.classList.remove('on');document.body.style.cursor='none'}},2200)}
+const fs=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+if(!RENDER){
+ $('#go').addEventListener('click',()=>play(+(Q.get('t')||0)));$('#bPlay').addEventListener('click',toggle);$('#bFs').addEventListener('click',fs);
+ $('#prog').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*DUR)});
+ addEventListener('mousemove',()=>{if(started)hideSoon()});
+ addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='f'||e.key==='F')fs();else if(e.key==='ArrowRight')seek(curT()+10);else if(e.key==='ArrowLeft')seek(curT()-10)});
+ frame(+(Q.get('t')||0));
+}
+
+/* ---------- modo de renderização (vídeo quadro a quadro + áudio offline) ---------- */
+let wav=null;
+window.__m={DUR,seek:T=>{frame(T)},
+ async renderAudio(sr=48000,len=DUR){const oc=new OfflineAudioContext(2,Math.round(len*sr),sr),e=engine(oc);e.master.gain.setValueAtTime(1.45,0);e.master.gain.setValueAtTime(1.45,DUR-.8);e.master.gain.linearRampToValueAtTime(0,DUR);
+  // agenda as notas um segundo à frente, como no player: o grafo fica pequeno e a renderização, rápida
+  schedule(e.A,0,0,2);for(let k=1;k<len;k++)oc.suspend(k).then(()=>{schedule(e.A,0,k+1,k+2);oc.resume()});const buf=await oc.startRendering();
+  const L=buf.getChannelData(0),Rr=buf.getChannelData(1),n=L.length;let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(Rr[i]));const g=pk>.98?.98/pk:1;
+  const out=new DataView(new ArrayBuffer(44+n*4));const ws=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};ws(0,'RIFF');out.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,2,true);out.setUint32(24,sr,true);out.setUint32(28,sr*4,true);out.setUint16(32,4,true);out.setUint16(34,16,true);ws(36,'data');out.setUint32(40,n*4,true);
+  for(let i=0;i<n;i++){out.setInt16(44+i*4,Math.round(clamp(L[i]*g,-1,1)*32767),true);out.setInt16(46+i*4,Math.round(clamp(Rr[i]*g,-1,1)*32767),true)}wav=new Uint8Array(out.buffer);return{bytes:wav.length,peak:pk}},
+ chunk(i,size=4*1024*1024){return new Promise(res=>{const b=new Blob([wav.subarray(i*size,(i+1)*size)]),fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(b)})}};
+}
+</script>
+</body>
+</html>
